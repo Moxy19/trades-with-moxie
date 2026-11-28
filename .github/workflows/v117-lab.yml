@@ -1,0 +1,29 @@
+# v1.17 lab: downloads Deriv candle history on GitHub's servers (Deriv is reachable here) and commits it to the lab branch.
+name: v1.17 lab data
+on:
+  push:
+    branches: ['claude/project-thread-n6x443']
+    paths: ['tools/v117/fetch.js', 'tools/v117/FETCH']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v117/fetch.js
+        env:
+          DAYS: '45'
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/v117/data
+          git commit -m "v1.17 lab: Deriv candle data" || exit 0
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git push origin HEAD:${GITHUB_REF_NAME}
