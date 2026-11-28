@@ -25,6 +25,7 @@ const VERSIONS = [
   { label: 'v1.16', file: 'v116/moxie-engine.js', mgmt: 'volume', extra: { softStop: null } },
   { label: 'Sci', file: 'sci/moxie-engine.js', mgmt: null, name: 'TradesbySci' }, // Past Floor Retest test version
   { label: 'Sci2', file: 'sci2/moxie-engine.js', mgmt: null, name: 'TradesbySci v2' }, // KPOI + exhaustion (Master Rulebook)
+  { label: 'v1.17', file: 'v117/moxie-engine.js', mgmt: null, name: 'Royal Trades v1.17 (A+ Fib pullbacks, 5m)' }, // 28 Nov 2026 test: A+ only
 ];
 
 function cfgFor(M, v) {
@@ -59,7 +60,7 @@ async function main() {
         if (!ALL && (sig.market || 'synthetic') !== 'synthetic') return;
         const d = sig.dec, f = (x) => M.fmt(x, d);
         const title = `[${v.label}] ${sig.dir} ${sig.name} ${sig.grade}`;
-        const body = `Version: ${v.name || 'Royal Trades ' + v.label}\nEntry ${f(sig.entry)}  SL ${f(sig.sl)}  TP1 ${f(sig.tp1)}${sig.tp2 ? '  TP2 ' + f(sig.tp2) : ''}` +
+        const body = `Version: ${v.name || 'Royal Trades ' + v.label}\nEntry ${f(sig.entry)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${f(sig.sl)}  TP1 ${f(sig.tp1)}${sig.tp2 ? '  TP2 ' + f(sig.tp2) : ''}${sig.tp3 ? '  TP3 ' + f(sig.tp3) : ''}` +
           (sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : '') + (sig.unproven ? '\nRoyalty (no proven edge yet)' : '') + '\nEducational, not financial advice.';
         console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
         push(title, body, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
