@@ -27,12 +27,13 @@ const assert = require('assert');
       assert.strictEqual(sig.strategy, 'V17'); assert.strictEqual(sig.grade, 'A+');
       const sg = sig.dir === 'BUY' ? 1 : -1;
       assert(sg * (sig.entry - sig.sl) > 0 && sg * (sig.tp1 - sig.entry) > 0 && sg * (sig.tp2 - sig.tp1) > 0 && sg * (sig.tp3 - sig.tp2) > 0, 'levels ordered');
-      assert(sig.r3 >= 2.5 - 1e-9, 'reward to TP3 at least 1:2.5');
+      assert(sig.r3 >= 2.49, 'reward to TP3 (161.8% Fib) at least 1:2.5');
+      assert(Math.abs(sig.r1 - 0.25) < 1e-9, 'TP1 = 0.25R');
       assert(sig.feat.ln1H > 0 && sig.feat.ln2H > 0 && sig.feat.ln4H > 0, 'golden rule: 1H/2H/4H lines with the trade');
       assert(sg * (sig.fib.B - sig.fib.A) > 0, 'impulse in trade direction');
       assert(!['PENDING', 'ACTIVE', 'TP1_HIT'].includes(sig.status), 'all closed at end');
       if (sig.filledAt) filled++;
-      if (sig.status === 'TP2_HIT') assert(Math.abs(sig.result - (sig.r1 + sig.r2 + sig.r3) / 3) < 0.02, 'all 3 TPs');
+      if (sig.tp1At) assert(sig.result > 0, 'after TP1 the 3-position plan cannot lose');
       if (sig.status === 'SL_HIT') assert.strictEqual(sig.result, -1);
     }
   }

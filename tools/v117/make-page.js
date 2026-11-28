@@ -15,9 +15,9 @@ rep('<label class="f">Days of history<select id="btDays"><option>7</option><opti
 // strategy panel: v1.17 settings
 const a = s.indexOf('<div class="panel"><h3>Strategy</h3>'), b = s.indexOf('<div class="panel"><h3>Connection</h3>');
 s = s.slice(0, a) + `<div class="panel"><h3>Strategy (v1.17)</h3>
-        <div class="sub">Only A+ signals are published. Entry TF 5m; the orange (EMA 9) and black (EMA 21) lines set the direction; 1H/2H/4H lines must all agree (golden rule). Entry at the 23.6–38.2% retrace, SL beyond the start of the move, TP1/TP2/TP3 at the 61.8/100/161.8% extensions, reward at least 1:2.5.</div>
+        <div class="sub">Only A+ signals are published. Entry TF 5m; the orange (EMA 9) and black (EMA 21) lines set the direction; 1H/2H/4H lines must all agree (golden rule). Entry when the pullback reaches the 23.6% retrace, SL beyond the start of the move, TP1 0.25R (the win), then 3 positions run with TP2/TP3 at the 100/161.8% extensions as guides; reward to TP3 at least 1:2.5.</div>
         <div class="two">
-          <label class="f">Entry level<select id="sFib"><option value="0.382">38.2% retrace (default)</option><option value="0.236">23.6% retrace (fills more often, less reward)</option></select></label>
+          <label class="f">Entry level<select id="sFib"><option value="0.236">23.6% retrace (default: best in the backtest)</option><option value="0.382">38.2% retrace (deeper, fewer trades)</option></select></label>
           <label class="f">SMC reversals against the higher timeframes<select id="sSmc"><option value="0">Off: never against 1H/2H/4H (default; SMC exceptions lost in the backtest)</option><option value="1">Allowed (order block + break of structure)</option></select></label>
         </div>
       </div>
@@ -33,12 +33,12 @@ rep("'[' + PHONE_LABEL + '] TradesbySci v2 test'", "'[' + PHONE_LABEL + '] Royal
 rep("notify('TradesbySci v2', ", "notify('Royal Trades v1.17', ");
 // cards: three take-profits for v1.17
 rep("<div>Take profit 1 <span class=\"tag\">${s.r1.toFixed(2)}R · ${s.sl12 != null",
-  "${s.strategy === 'V17' ? `<div>Take profit 1 <span class=\"tag\">${s.r1.toFixed(2)}R · 61.8% · closes position 1, stops of 2–3 to entry</span></div><div class=\"pos\">${fmt(s.tp1, d)}</div><div>Take profit 2 <span class=\"tag\">${s.r2.toFixed(2)}R · 100% · closes position 2, stop of 3 to TP1</span></div><div class=\"pos\">${fmt(s.tp2, d)}</div><div>Take profit 3 <span class=\"tag\">${s.r3.toFixed(2)}R · 161.8% · closes position 3</span></div><div class=\"pos\">${fmt(s.tp3, d)}</div>` : `<div>Take profit 1 <span class=\"tag\">${s.r1.toFixed(2)}R · ${s.sl12 != null");
+  "${s.strategy === 'V17' ? `<div>Take profit 1 <span class=\"tag\">${s.r1.toFixed(2)}R · the win · SL of 1–2 moves here, 3 halfway</span></div><div class=\"pos\">${fmt(s.tp1, d)}</div><div>Take profit 2 <span class=\"tag\">${s.r2.toFixed(2)}R · 100% ext · runner guide</span></div><div class=\"pos\">${fmt(s.tp2, d)}</div><div>Take profit 3 <span class=\"tag\">${s.r3.toFixed(2)}R · 161.8% ext · runner guide · from +0.6R all stops trail 0.3R behind</span></div><div class=\"pos\">${fmt(s.tp3, d)}</div>` : `<div>Take profit 1 <span class=\"tag\">${s.r1.toFixed(2)}R · ${s.sl12 != null");
 rep("<div class=\"pos\">${fmt(s.tp2, d)}</div>`}\n    </div>", "<div class=\"pos\">${fmt(s.tp2, d)}</div>`}`}\n    </div>");
 rep("const far = s.tps ? s.tps[s.tps.length - 1] : s.tp2,", "const far = s.tps ? s.tps[s.tps.length - 1] : s.tp3 || s.tp2,");
 rep("(open.tps || [open.tp1, open.tp2])", "(open.tps || [open.tp1, open.tp2, open.tp3].filter((x) => x != null))");
 rep("TP1: ${fmt(s.tp1, d)} (${s.r1.toFixed(2)}R) — 3 positions: SL of 1–2 to TP1, SL of 3 halfway; all aim for TP2\nTP2: ${fmt(s.tp2, d)} (${s.r2.toFixed(2)}R)",
-  "TP1: ${fmt(s.tp1, d)} (${s.r1.toFixed(2)}R)\nTP2: ${fmt(s.tp2, d)} (${s.r2.toFixed(2)}R)${s.tp3 ? `\\nTP3: ${fmt(s.tp3, d)} (${s.r3.toFixed(2)}R)\\n3 positions, one per TP. At TP1 stops of 2–3 to entry, at TP2 stop of 3 to TP1.` : ''}");
+  "TP1: ${fmt(s.tp1, d)} (${s.r1.toFixed(2)}R)\nTP2: ${fmt(s.tp2, d)} (${s.r2.toFixed(2)}R)${s.tp3 ? `\\nTP3: ${fmt(s.tp3, d)} (${s.r3.toFixed(2)}R)\\n3 positions, same SL. At TP1: SL of 1–2 to TP1, 3 halfway. Then all run; from +0.6R trail stops 0.3R behind (TP2/TP3 are guides).` : ''}");
 rep('— TradesbySci v2 · educational, not financial advice', '— Royal Trades v1.17 · educational, not financial advice', true);
 // backtest engines
 rep("v2: { label: 'TradesbySci v2', color: '#22d3ee', eng: async () => M, cfg: () => Object.assign({}, S.cfg, { orb: false }) },",
@@ -54,7 +54,7 @@ console.log('v117/web.html written');
 s = fs.readFileSync(path.join(root, 'v117', 'web.html'), 'utf8');
 // hero text: what v1.17 is and what the backtest said
 { const i = s.indexOf('<p>Version 2 follows the full Master Rulebook'), j = s.indexOf('</p>', i);
-  s = s.slice(0, i) + '<p>v1.17 trial (28 Nov 2026), A+ only. The orange and black lines (EMA 9 and 21) cross on the 5m; the 1H, 2H and 4H lines must all agree (golden rule). When the move starts pulling back, entry is a limit at the 38.2% retrace, SL just beyond the start of the move, and 3 positions take profit at the 61.8%, 100% and 161.8% extensions (at least 1:2.5). <b>Backtest, 45 days of real Deriv data, synthetics: about 30 signals a day, TP1 reached 35% of the time, profit factor 0.98 (break-even before spreads).</b> Treat it as a demo-only trial. Educational, not financial advice.' + s.slice(j); }
+  s = s.slice(0, i) + '<p>v1.17.1 trial (28 Nov 2026), A+ only. The orange and black lines (EMA 9 and 21) cross on the 5m and the 1H, 2H and 4H lines must all agree (golden rule). When the move pulls back to the 23.6% retrace, the signal says enter now. SL just beyond the start of the move. TP1 is a quick 0.25R (the win); then your 3-position plan: at TP1 the SL of positions 1–2 moves to TP1 and position 3 halfway, and all three run, trailing 0.3R behind once +0.6R (TP2/TP3 at the 100% and 161.8% Fib extensions are guides; reward to TP3 at least 1:2.5). <b>Backtest, 45 days of real Deriv data, synthetics: about 25 signals a day, TP1 reached 80% of the time (78.8–80.7% in each third of the data), profit factor 1.41, max drawdown 6.8R. Spreads not included.</b> Educational, not financial advice.' + s.slice(j); }
 rep("  $('#sBlock').value = String(S.cfg.orBlock); $('#sOrm').value = String(S.cfg.orMinutes); $('#sChop').value = String(S.cfg.chopMin); $('#sGuard').value = S.cfg.lossGuard ? '1' : '0'; $('#sM5').value = S.cfg.m5Filter || 'momentum';\n", '');
 const h1 = s.indexOf("$('#sMode').onchange"), h2 = s.indexOf("$('#sSave').onclick");
 s = s.slice(0, h1) + "$('#sFib').onchange = (e) => { S.cfg.v17.entryFib = +e.target.value; saveCfg(); };\n$('#sSmc').onchange = (e) => { S.cfg.v17.smcOverride = e.target.value === '1'; saveCfg(); };\n" + s.slice(h2);

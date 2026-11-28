@@ -36,7 +36,9 @@
     v17: {
       on: true,
       startLook: 36,        // 5m bars searched back for the start of the move
-      minImpAtr: 2.0, maxImpAtr: 12, maxRetrace: 0.5, entryFib: 0.382, slBufAtr: 0.1,
+      minImpAtr: 2.0, maxImpAtr: 12, maxRetrace: 0.5, entryFib: 0.236, slBufAtr: 0.1, // 23.6%: enter as soon as the pullback reaches it
+      tp1R: 0.25,           // v1.17.1 (28 Nov lab): TP1 0.25R = the win (80% of trades), then the 3 positions run; Fib 100/161.8% are guides
+      runFib: false,
       ext: [0.618, 1.0, 1.618], minRR: 2.5,  // TP1/TP2/TP3 extensions; reward to TP3 must be at least 1:2.5
       maxPerLeg: 3, minHtf: 1.5, smcOverride: false, // SMC reversals against the bias lost in the lab (PF 0.90): off by default, a Settings choice smcMaxAgainst: 3, needLn15: false, noWall: 2,
       aplus: { minImpAtr: 2.0, needBos: false, needLn1: false, maxAdds: null, symbols: null },
@@ -85,7 +87,9 @@
     // Runner lab, 25 Nov 2026 (23 markets, 3 windows of ~21 days, ~20 trades/day): after TP1 the user's stops still move as planned
     // (1-2 to TP1, 3 halfway), but there is no fixed TP2: once the best price is +0.6R, every open position's stop trails 0.3R behind it.
     // v1.15 entries: +301R vs +224R, profit factor 2.13 vs 1.86, better in all 3 windows; TP1 rate 78.2% vs 79.2% (runners hold the pair longer). null = old fixed TP2.
-    after: { lock: [0, 0, 0], step: true }, // v1.17: 3 positions -> TP1 / TP2 / TP3; at TP1 stops of 2-3 to entry, at TP2 the last one to TP1
+    // v1.17.1: the user's 3-position plan. Nothing moves before TP1; at TP1 the stops of positions 1-2 go to TP1 and position 3 halfway;
+    // then all three run (cap 5R) and trail 0.3R behind the best price once +0.6R. Lab: beat fixed Fib TP2/TP3 exits (PF 1.41 vs 1.19).
+    after: { lock: [1, 1, 0.5], tgt: [5, 5, 5], trail: { from: 0.6, dist: 0.3 } },
     lockAtTp1: 0.5,         // Royal Ladder: after TP1 the stop moves this far from entry towards TP1 (0 = entry, 0.5 = halfway)
     lossGuard: true,        // block same-direction re-entry after SL until structure resets
     retest: false,          // ORB retest continuation setups (off: they lost money in real-data tests)
@@ -545,7 +549,7 @@
 
     _track(sig, st, hi, lo, t, price, _newMin) {
       const sgn = dirSign(sig.dir), cfg = this.cfg;
-      const fav = sgn > 0 ? hi : lo, adv = sgn > 0 ? lo : hi;
+      let fav = sgn > 0 ? hi : lo; const adv = sgn > 0 ? lo : hi;
       const prev = sig.status;
       sig.price = price; sig.lastT = t;
       if (sig.status === 'PENDING') {
@@ -556,6 +560,8 @@
           return;
         }
         sig.status = 'ACTIVE'; sig.filledAt = t;
+        // v1.17 honesty fix: inside the candle that fills a limit we can't know if its high/low came before the fill, so TPs only count from its close
+        if (this.mode === 'backtest') fav = price;
         this.hooks.onUpdate && this.hooks.onUpdate(sig, prev);
       }
       // excursions
@@ -1097,6 +1103,9 @@
         status: entryType === 'LIMIT' ? 'PENDING' : 'ACTIVE', createdAt: T, filledAt: entryType === 'LIMIT' ? null : T, tp1At: null, closedAt: null, lastT: T,
         result: null, mfeR: 0, maeR: 0, price: bar.c, exit: null,
       };
+      if (C.tp1R) { // runner plan: a close TP1 (the win), then the 3-position runner management in cfg.after; Fib TPs stay as guides
+        sig.tp1 = entry + sg * C.tp1R * risk; sig.r1 = C.tp1R; sig.tgtR = C.runFib ? [C.tp1R, rs[1], rs[2]] : null; sig.fibTps = tps;
+      }
       sig.runTgtR = sig.r3;
       sig.text = this._v17Narrative(sig);
       this.signals.push(sig);
@@ -1161,9 +1170,9 @@
       L.push(`${sig.dir} ${sig.name}: A+ Fibonacci pullback on the 5m.`);
       L.push(`The orange and black lines (EMA 9 and 21) crossed ${buy ? 'up' : 'down'} on the 5m. The move started at ${fmt(F.A, d)} and ran to ${fmt(F.B, d)}.`);
       L.push(`Higher timeframes: bias score ${f.htf.toFixed(1)} of 4.5 from the 1H, 2H and 4H lines and o'clock candles${sig.kind === 'SMC' ? '. This one goes against part of that bias because the move started from an order block and broke structure (SMC reversal)' : ''}.`);
-      L.push(sig.entryType === 'LIMIT' ? `Entry: limit at the ${sig.setup.split(' ')[1]} retrace, ${fmt(sig.entry, d)} (cancelled after ${sig.pendingExpiryMin} min or if price reaches TP1 first).` : `Entry: at market ${fmt(sig.entry, d)}; price is already inside the 23.6–38.2% zone.`);
-      L.push(`SL ${fmt(sig.sl, d)}, just ${buy ? 'below' : 'above'} the start of the move. TP1 ${fmt(sig.tp1, d)} (61.8% extension, ${sig.r1.toFixed(2)}R), TP2 ${fmt(sig.tp2, d)} (100%, ${sig.r2.toFixed(2)}R), TP3 ${fmt(sig.tp3, d)} (161.8%, ${sig.r3.toFixed(2)}R).`);
-      L.push('Management: 3 equal positions, one for each TP. Nothing moves before TP1. At TP1, positions 2 and 3 move their stop to entry; at TP2, position 3 moves its stop to TP1.');
+      L.push(sig.entryType === 'LIMIT' ? `Entry: limit at the ${sig.setup.split(' ')[1]} retrace, ${fmt(sig.entry, d)} (cancelled after ${sig.pendingExpiryMin} min or if price reaches TP1 first).` : `Entry: now, at market ${fmt(sig.entry, d)}: the pullback has reached the 23.6% retrace.`);
+      L.push(sig.fibTps ? `SL ${fmt(sig.sl, d)}, just ${buy ? 'below' : 'above'} the start of the move. TP1 ${fmt(sig.tp1, d)} (${sig.r1.toFixed(2)}R) is the quick win. TP2 ${fmt(sig.tp2, d)} (100% extension, ${sig.r2.toFixed(2)}R) and TP3 ${fmt(sig.tp3, d)} (161.8%, ${sig.r3.toFixed(2)}R) are the runner guides; reward to TP3 is at least 1:2.5.` : `SL ${fmt(sig.sl, d)}, just ${buy ? 'below' : 'above'} the start of the move. TP1 ${fmt(sig.tp1, d)} (61.8% extension, ${sig.r1.toFixed(2)}R), TP2 ${fmt(sig.tp2, d)} (100%, ${sig.r2.toFixed(2)}R), TP3 ${fmt(sig.tp3, d)} (161.8%, ${sig.r3.toFixed(2)}R).`);
+      L.push(sig.fibTps ? 'Management: 3 equal positions, same SL. Nothing moves before TP1. At TP1, move the SL of positions 1 and 2 to TP1 and position 3 halfway to TP1. Then let all three run: once price is 0.6R in profit, trail every stop 0.3R behind the best price (TP2/TP3 are where it often goes).' : 'Management: 3 equal positions, one for each TP. Nothing moves before TP1. At TP1, positions 2 and 3 move their stop to entry; at TP2, position 3 moves its stop to TP1.');
       L.push('Educational, not financial advice.');
       return L.join(' ');
     }
@@ -1480,5 +1489,5 @@
     W('GainX-400'), W('GainX-600'), W('PainX-400'), W('PainX-600'),
   ];
 
-  return { Engine, Series, DerivFeed, BridgeFeed, aggCandles, startLive, backtest, stats, trendOf, efficiency, pivots, fmt, toBar, decimalsOf, G, TF_NAME, DEFAULTS, DEFAULT_SYMBOLS, WELTRADE_SYMBOLS, version: '1.17.0', product: 'Royal Trades v1.17' };
+  return { Engine, Series, DerivFeed, BridgeFeed, aggCandles, startLive, backtest, stats, trendOf, efficiency, pivots, fmt, toBar, decimalsOf, G, TF_NAME, DEFAULTS, DEFAULT_SYMBOLS, WELTRADE_SYMBOLS, version: '1.17.1', product: 'Royal Trades v1.17' };
 });

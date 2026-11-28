@@ -168,7 +168,7 @@ label.f input,label.f select{width:100%}
   <section class="view on" id="v-signals">
     <div class="hero">
       <div><h1>Live signals, <span>graded and explained</span></h1>
-      <p>v1.17 trial (28 Nov 2026), A+ only. The orange and black lines (EMA 9 and 21) cross on the 5m; the 1H, 2H and 4H lines must all agree (golden rule). When the move starts pulling back, entry is a limit at the 38.2% retrace, SL just beyond the start of the move, and 3 positions take profit at the 61.8%, 100% and 161.8% extensions (at least 1:2.5). <b>Backtest, 45 days of real Deriv data, synthetics: about 30 signals a day, TP1 reached 35% of the time, profit factor 0.98 (break-even before spreads).</b> Treat it as a demo-only trial. Educational, not financial advice.</p></div>
+      <p>v1.17.1 trial (28 Nov 2026), A+ only. The orange and black lines (EMA 9 and 21) cross on the 5m and the 1H, 2H and 4H lines must all agree (golden rule). When the move pulls back to the 23.6% retrace, the signal says enter now. SL just beyond the start of the move. TP1 is a quick 0.25R (the win); then your 3-position plan: at TP1 the SL of positions 1–2 moves to TP1 and position 3 halfway, and all three run, trailing 0.3R behind once +0.6R (TP2/TP3 at the 100% and 161.8% Fib extensions are guides; reward to TP3 at least 1:2.5). <b>Backtest, 45 days of real Deriv data, synthetics: about 25 signals a day, TP1 reached 80% of the time (78.8–80.7% in each third of the data), profit factor 1.41, max drawdown 6.8R. Spreads not included.</b> Educational, not financial advice.</p></div>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="bar">
@@ -339,9 +339,9 @@ label.f input,label.f select{width:100%}
     </div>
     <div class="two">
       <div class="panel"><h3>Strategy (v1.17)</h3>
-        <div class="sub">Only A+ signals are published. Entry TF 5m; the orange (EMA 9) and black (EMA 21) lines set the direction; 1H/2H/4H lines must all agree (golden rule). Entry at the 23.6–38.2% retrace, SL beyond the start of the move, TP1/TP2/TP3 at the 61.8/100/161.8% extensions, reward at least 1:2.5.</div>
+        <div class="sub">Only A+ signals are published. Entry TF 5m; the orange (EMA 9) and black (EMA 21) lines set the direction; 1H/2H/4H lines must all agree (golden rule). Entry when the pullback reaches the 23.6% retrace, SL beyond the start of the move, TP1 0.25R (the win), then 3 positions run with TP2/TP3 at the 100/161.8% extensions as guides; reward to TP3 at least 1:2.5.</div>
         <div class="two">
-          <label class="f">Entry level<select id="sFib"><option value="0.382">38.2% retrace (default)</option><option value="0.236">23.6% retrace (fills more often, less reward)</option></select></label>
+          <label class="f">Entry level<select id="sFib"><option value="0.236">23.6% retrace (default: best in the backtest)</option><option value="0.382">38.2% retrace (deeper, fewer trades)</option></select></label>
           <label class="f">SMC reversals against the higher timeframes<select id="sSmc"><option value="0">Off: never against 1H/2H/4H (default; SMC exceptions lost in the backtest)</option><option value="1">Allowed (order block + break of structure)</option></select></label>
         </div>
       </div>
@@ -573,7 +573,7 @@ function cardHTML(s) {
       ${s.strategy === 'LADDER' ? `<div>Stop loss ${s.stage >= s.beAt ? '<span class="tag">moved to entry</span>' : `<span class="tag">to entry after TP${s.beAt}</span>`}</div><div class="neg">${fmt(s.sl, d)}</div>
       ${s.tps.map((x, k) => `<div>Take profit ${k + 1} <span class="tag">${s.rs[k].toFixed(2)}R · close 20%${s.stage > k ? ' · ✓' : ''}</span></div><div class="pos">${fmt(x, d)}</div>`).join('')}` :
       `<div>Stop loss ${s.pos && s.status === 'TP1_HIT' ? `<span class="tag">locked · best stop +${Math.max.apply(null, s.pos.filter((q) => q.open).map((q) => q.stopR)).toFixed(2)}R</span>` : s.status === 'TP1_HIT' ? '<span class="tag">moved</span>' : ''}</div><div class="neg">${fmt(s.sl, d)}</div>
-      ${s.strategy === 'V17' ? `<div>Take profit 1 <span class="tag">${s.r1.toFixed(2)}R · 61.8% · closes position 1, stops of 2–3 to entry</span></div><div class="pos">${fmt(s.tp1, d)}</div><div>Take profit 2 <span class="tag">${s.r2.toFixed(2)}R · 100% · closes position 2, stop of 3 to TP1</span></div><div class="pos">${fmt(s.tp2, d)}</div><div>Take profit 3 <span class="tag">${s.r3.toFixed(2)}R · 161.8% · closes position 3</span></div><div class="pos">${fmt(s.tp3, d)}</div>` : `<div>Take profit 1 <span class="tag">${s.r1.toFixed(2)}R · ${s.sl12 != null || s.runTgtR || S.cfg.three ? 'SL of 2 of 3 moves here' : 'close ' + Math.round((S.cfg.partialAtTp1 || .5) * 100) + '%'}</span></div><div class="pos">${fmt(s.tp1, d)}</div>
+      ${s.strategy === 'V17' ? `<div>Take profit 1 <span class="tag">${s.r1.toFixed(2)}R · the win · SL of 1–2 moves here, 3 halfway</span></div><div class="pos">${fmt(s.tp1, d)}</div><div>Take profit 2 <span class="tag">${s.r2.toFixed(2)}R · 100% ext · runner guide</span></div><div class="pos">${fmt(s.tp2, d)}</div><div>Take profit 3 <span class="tag">${s.r3.toFixed(2)}R · 161.8% ext · runner guide · from +0.6R all stops trail 0.3R behind</span></div><div class="pos">${fmt(s.tp3, d)}</div>` : `<div>Take profit 1 <span class="tag">${s.r1.toFixed(2)}R · ${s.sl12 != null || s.runTgtR || S.cfg.three ? 'SL of 2 of 3 moves here' : 'close ' + Math.round((S.cfg.partialAtTp1 || .5) * 100) + '%'}</span></div><div class="pos">${fmt(s.tp1, d)}</div>
       <div>Take profit 2 <span class="tag">${s.runTgtR ? `guide · from +${(S.cfg.after && S.cfg.after.trail ? S.cfg.after.trail.from : 0.6)}R all stops trail ${(S.cfg.after && S.cfg.after.trail ? S.cfg.after.trail.dist : 0.3)}R behind` : s.r2.toFixed(2) + 'R'}</span></div><div class="pos">${fmt(s.tp2, d)}</div>`}`}
     </div>
     <div class="track" style="--z:${z}%;--p:${p}%;--t1:${pct(s.tp1)}%"><span class="t"></span><span class="m"></span></div>
@@ -637,7 +637,7 @@ Grade ${s.grade} (${s.score}/100)
 Entry: ${fmt(s.entry, d)}${s.entryType === 'LIMIT' ? ' (limit)' : ''}
 SL: ${fmt(s.sl, d)}
 TP1: ${fmt(s.tp1, d)} (${s.r1.toFixed(2)}R)
-TP2: ${fmt(s.tp2, d)} (${s.r2.toFixed(2)}R)${s.tp3 ? `\nTP3: ${fmt(s.tp3, d)} (${s.r3.toFixed(2)}R)\n3 positions, one per TP. At TP1 stops of 2–3 to entry, at TP2 stop of 3 to TP1.` : ''}
+TP2: ${fmt(s.tp2, d)} (${s.r2.toFixed(2)}R)${s.tp3 ? `\nTP3: ${fmt(s.tp3, d)} (${s.r3.toFixed(2)}R)\n3 positions, same SL. At TP1: SL of 1–2 to TP1, 3 halfway. Then all run; from +0.6R trail stops 0.3R behind (TP2/TP3 are guides).` : ''}
 Bias: 4H ${s.bias.H4} · 1H ${s.bias.H1} · 15m ${s.bias.M15}
 — Royal Trades v1.17 · educational, not financial advice`;
 }
