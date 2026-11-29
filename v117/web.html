@@ -420,7 +420,7 @@ const phone = {
   send(title, body, tags) { const o = phone.get(); if (!o.topic || o.mode === 'off') return Promise.resolve(false);
     return fetch('https://ntfy.sh/' + encodeURIComponent(o.topic), { method: 'POST', body, headers: { Title: title.replace(/[^\x20-\x7e]/g, ''), Tags: tags || 'crown', Priority: '4' } }).then((r) => r.ok).catch(() => false); },
   signal(sig) { const o = phone.get(); if (o.mode === 'off') return; if (o.mode === 'syn' && (sig.market || 'synthetic') !== 'synthetic') return;
-    phone.send(`[${PHONE_LABEL}] ${sig.dir} ${sig.name} ${sig.grade}`, `Version: Royal Trades v1.17 (A+ Fib pullback, 5m)\nEntry ${fmt(sig.entry, sig.dec)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${fmt(sig.sl, sig.dec)}\nTP1 ${fmt(sig.tp1, sig.dec)}  TP2 ${fmt(sig.tp2, sig.dec)}${sig.tp3 ? '  TP3 ' + fmt(sig.tp3, sig.dec) : ''}${sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : ''}\nEducational, not financial advice.`, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'); },
+    phone.send(`[${PHONE_LABEL}] ${sig.dir} ${sig.name} ${sig.tf} ${sig.grade}`, `Version: Royal Trades v1.17 (A+ Fib pullback)\nChart: ${sig.tf} (open this timeframe to take it)\nEntry ${fmt(sig.entry, sig.dec)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${fmt(sig.sl, sig.dec)}\nTP1 ${fmt(sig.tp1, sig.dec)}  TP2 ${fmt(sig.tp2, sig.dec)}${sig.tp3 ? '  TP3 ' + fmt(sig.tp3, sig.dec) : ''}${sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : ''}\nEducational, not financial advice.`, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'); },
 };
 function notify(title, body) {
   if (!S.alerts || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;

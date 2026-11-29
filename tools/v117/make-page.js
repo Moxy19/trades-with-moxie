@@ -26,8 +26,9 @@ rep("S.cfg.sci = Object.assign({}, M.DEFAULTS.sci, S.cfg.sci || {}); if (S.cfg.o
   "S.cfg.sci = M.DEFAULTS.sci; S.cfg.orb = false; S.cfg.after = M.DEFAULTS.after; S.cfg.three = true;\nS.cfg.v17 = Object.assign({}, M.DEFAULTS.v17, (S.cfg.v17 && S.cfg.v17.ver === M.version) ? { entryFib: S.cfg.v17.entryFib, smcOverride: S.cfg.v17.smcOverride } : {}, { ver: M.version }); // v1.17 rules come from the engine; only the two Settings choices are kept");
 rep("const PHONE_LABEL = 'Sci2';", "const PHONE_LABEL = 'v1.17';");
 rep("o.mode = store.get('phoneMode', 'syn');", "o.mode = store.get('phoneMode', 'off');"); // off by default: the always-on GitHub alerts already send v1.17
+rep("phone.send(`[${PHONE_LABEL}] ${sig.dir} ${sig.name} ${sig.grade}`", "phone.send(`[${PHONE_LABEL}] ${sig.dir} ${sig.name} ${sig.tf} ${sig.grade}`");
 rep("`Version: TradesbySci v2 (KPOI + exhaustion)\\nEntry ${fmt(sig.entry, sig.dec)}  SL ${fmt(sig.sl, sig.dec)}  TP1 ${fmt(sig.tp1, sig.dec)}${sig.tp2 ? '  TP2 ' + fmt(sig.tp2, sig.dec) : ''}",
-  "`Version: Royal Trades v1.17 (A+ Fib pullback, 5m)\\nEntry ${fmt(sig.entry, sig.dec)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${fmt(sig.sl, sig.dec)}\\nTP1 ${fmt(sig.tp1, sig.dec)}  TP2 ${fmt(sig.tp2, sig.dec)}${sig.tp3 ? '  TP3 ' + fmt(sig.tp3, sig.dec) : ''}");
+  "`Version: Royal Trades v1.17 (A+ Fib pullback)\\nChart: ${sig.tf} (open this timeframe to take it)\\nEntry ${fmt(sig.entry, sig.dec)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${fmt(sig.sl, sig.dec)}\\nTP1 ${fmt(sig.tp1, sig.dec)}  TP2 ${fmt(sig.tp2, sig.dec)}${sig.tp3 ? '  TP3 ' + fmt(sig.tp3, sig.dec) : ''}");
 rep("<span class=\"pill\">STRATEGY: KPOI v2${S.cfg.orb ? ' + ORB+' : ''}</span>", '<span class="pill">STRATEGY: v1.17 A+ FIB PULLBACKS (5m)</span>');
 rep("'[' + PHONE_LABEL + '] TradesbySci v2 test'", "'[' + PHONE_LABEL + '] Royal Trades v1.17 test'");
 rep("notify('TradesbySci v2', ", "notify('Royal Trades v1.17', ");

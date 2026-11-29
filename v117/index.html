@@ -1442,6 +1442,7 @@ label.f input,label.f select{width:100%}
         if (C.aplus.needBos && !f.bos) return reject('Not A+: no break of structure');
         if (C.aplus.needLn1 && f.ln1 < 0) return reject('Not A+: 1m lines against');
         if (C.aplus.maxAdds != null && f.adds > C.aplus.maxAdds) return reject('Not A+: late add');
+        if (C.minMom1 != null && f.mom1 < C.minMom1) return reject('Not A+: the 1m pullback is too sharp (' + f.mom1 + ' x 1m ATR)'); // 28 Nov lab: gentle 1m pullbacks reached TP1 0.5R 77% vs 67%
         if (C.aplus.symbols && !C.aplus.symbols.includes(st.symbol)) return reject('Not A+: market has no edge in the backtest');
         if (this.openSignals(st.symbol).some((x) => x.strategy !== 'LADDER')) return reject('Trade already open on this pair');
       }
@@ -1466,7 +1467,10 @@ label.f input,label.f select{width:100%}
         status: entryType === 'LIMIT' ? 'PENDING' : 'ACTIVE', createdAt: T, filledAt: entryType === 'LIMIT' ? null : T, tp1At: null, closedAt: null, lastT: T,
         result: null, mfeR: 0, maeR: 0, price: bar.c, exit: null,
       };
-      if (C.tp1R) { // runner plan: a close TP1 (the win), then the 3-position runner management in cfg.after; Fib TPs stay as guides
+      if (C.tpR) { // fixed R targets (v1.17.2): TP1/TP2/TP3 at C.tpR (e.g. 0.5 / 1.2 / 2.5R), one position each
+        const t = C.tpR.map((r) => entry + sg * r * risk);
+        sig.fibTps = tps; sig.tp1 = t[0]; sig.tp2 = t[1]; sig.tp3 = t[2]; sig.r1 = C.tpR[0]; sig.r2 = C.tpR[1]; sig.r3 = C.tpR[2]; sig.tgtR = C.tpR.slice();
+      } else if (C.tp1R) { // runner plan: a close TP1 (the win), then the 3-position runner management in cfg.after; Fib TPs stay as guides
         sig.tp1 = entry + sg * C.tp1R * risk; sig.r1 = C.tp1R; sig.tgtR = C.runFib ? [C.tp1R, rs[1], rs[2]] : null; sig.fibTps = tps;
       }
       sig.runTgtR = sig.r3;
@@ -2395,7 +2399,7 @@ const phone = {
   send(title, body, tags) { const o = phone.get(); if (!o.topic || o.mode === 'off') return Promise.resolve(false);
     return fetch('https://ntfy.sh/' + encodeURIComponent(o.topic), { method: 'POST', body, headers: { Title: title.replace(/[^\x20-\x7e]/g, ''), Tags: tags || 'crown', Priority: '4' } }).then((r) => r.ok).catch(() => false); },
   signal(sig) { const o = phone.get(); if (o.mode === 'off') return; if (o.mode === 'syn' && (sig.market || 'synthetic') !== 'synthetic') return;
-    phone.send(`[${PHONE_LABEL}] ${sig.dir} ${sig.name} ${sig.grade}`, `Version: Royal Trades v1.17 (A+ Fib pullback, 5m)\nEntry ${fmt(sig.entry, sig.dec)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${fmt(sig.sl, sig.dec)}\nTP1 ${fmt(sig.tp1, sig.dec)}  TP2 ${fmt(sig.tp2, sig.dec)}${sig.tp3 ? '  TP3 ' + fmt(sig.tp3, sig.dec) : ''}${sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : ''}\nEducational, not financial advice.`, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'); },
+    phone.send(`[${PHONE_LABEL}] ${sig.dir} ${sig.name} ${sig.tf} ${sig.grade}`, `Version: Royal Trades v1.17 (A+ Fib pullback)\nChart: ${sig.tf} (open this timeframe to take it)\nEntry ${fmt(sig.entry, sig.dec)}${sig.entryType === 'LIMIT' ? ' (limit)' : ''}  SL ${fmt(sig.sl, sig.dec)}\nTP1 ${fmt(sig.tp1, sig.dec)}  TP2 ${fmt(sig.tp2, sig.dec)}${sig.tp3 ? '  TP3 ' + fmt(sig.tp3, sig.dec) : ''}${sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : ''}\nEducational, not financial advice.`, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend'); },
 };
 function notify(title, body) {
   if (!S.alerts || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
