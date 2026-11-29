@@ -27,7 +27,7 @@ for (const meta of metas) {
   for (const b of bars) if (b.t >= start) eng.onBar(meta.symbol, b);
   const lb = bars[bars.length - 1];
   for (const s of eng.openSignals(meta.symbol)) eng._close(s, st, s.status === 'PENDING' ? 'EXPIRED' : 'TIME_EXIT', lb.c, lb.t + 60);
-  for (const s of eng.signals) all.push({ sym: meta.symbol, mk: meta.market, t: s.createdAt, dir: s.dir, st: s.status, R: s.result, tp1: !!s.tp1At, mfe: Math.round(s.mfeR * 100) / 100, r1: +s.r1.toFixed(2), r2: +s.r2.toFixed(2), r3: +s.r3.toFixed(2), et: s.entryType, k: s.kind, f: s.feat, filled: !!s.filledAt, ct: s.closedAt, p: s.pos ? s.pos.map((q) => q.how === 'tgt' ? 1 : 0) : null });
+  for (const s of eng.signals) all.push({ sym: meta.symbol, mk: meta.market, t: s.createdAt, dir: s.dir, st: s.status, R: s.result, tp1: !!s.tp1At, mfe: Math.round(s.mfeR * 100) / 100, r1: +s.r1.toFixed(2), r2: +s.r2.toFixed(2), r3: +s.r3.toFixed(2), et: s.entryType, k: s.kind, f: s.feat, filled: !!s.filledAt, ct: s.closedAt,risk: s.risk, entry: s.entry, p: s.pos ? s.pos.map((q) => q.how === 'tgt' ? 1 : 0) : null });
   process.stderr.write(meta.symbol + ' ' + eng.signals.length + ' | ');
 }
 fs.writeFileSync(out, JSON.stringify({ from: null, n: all.length, sigs: all }));
