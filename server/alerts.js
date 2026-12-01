@@ -59,7 +59,7 @@ async function main() {
         if (!ALL && (sig.market || 'synthetic') !== 'synthetic') return;
         const d = sig.dec, f = (x) => M.fmt(x, d);
         const title = `[${v.label}] ${sig.dir} ${sig.name} ${sig.grade}`;
-        const body = `Version: ${v.name || 'Royal Trades ' + v.label}\nEntry ${f(sig.entry)}  SL ${f(sig.sl)}  TP1 ${f(sig.tp1)}${sig.tp2 ? '  TP2 ' + f(sig.tp2) : ''}` +
+        const body = `Version: ${v.name || 'TradesbySci ' + v.label}\nEntry ${f(sig.entry)}  SL ${f(sig.sl)}  TP1 ${f(sig.tp1)}${sig.tp2 ? '  TP2 ' + f(sig.tp2) : ''}` +
           (sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : '') + (sig.unproven ? '\nRoyalty (no proven edge yet)' : '') + '\nEducational, not financial advice.';
         console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
         push(title, body, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
