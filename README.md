@@ -1,4 +1,4 @@
-# Royal Trades — ORB+ live signal terminal
+# TradesbySci (formerly Royal Trades) — ORB+ live signal terminal
 
 A live signal platform in the style of Aurum Signals, built from scratch around a transparent, testable strategy engine. Aurum keeps its strategy hidden inside a private MT5 EA.
 
@@ -369,3 +369,7 @@ The robot takes the same signals the terminal shows and places the trades for yo
 **Safety limits** (all editable): the v1.11.1 drawdown rule on the robot's own results (half size from 2R below its peak, quarter from 3R), max 2 open trades, one per market, 8 trades a day, a 6% daily loss limit that counts open risk, a pause after 3 losses in a row, a $3 balance floor, a cap on stake per trade, and skips for signals older than 3 minutes or more than 0.3R past entry. Default filters: grades A+ and A, synthetics only, Royalty markets skipped. Per-pair settings: on/off, direction, stake and max trades a day.
 
 **Tested** (`node test/robot.test.js`): sizing, every limit, Paper trading on the live engine path, and the Deriv client against a fake Deriv server. That covers the OTP exchange, the demo/real account check, proposal → buy → contract stream → sell, and the token never leaking. It has not yet run against Deriv's real servers, because this build environment can't reach them. The MT5 robot has not been compiled yet. Compile it in MetaEditor and run it on a demo account before relying on it.
+
+## Look and theme (TradesbySci)
+
+Every page shares one theme: warm cream and navy with coral, mint, lavender and sand accents, Playfair Display headings and Inter text, in a light and a dark version. The moon/sun button in the header switches it, and the choice is remembered for all pages (localStorage `tbs.theme`; first visit follows the device setting). The theme lives in `theme/tbs-theme.css` and `theme/tbs-theme.js`; `node tools/apply-theme.js` inlines it into every page and renames visible "Royal Trades" text. Run it again after any `build.js`. It changes only the look: engines, signals, the robot and every saved setting are untouched.
