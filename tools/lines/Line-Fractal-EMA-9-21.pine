@@ -39,8 +39,10 @@ htfState() =>
 freshUp = hDir == 1 and not na(hSince) and hSince <= win - 1
 freshDn = hDir == -1 and not na(hSince) and hSince <= win - 1
 
-buy  = barstate.isconfirmed and ta.crossover(ef, es) and freshUp
-sell = barstate.isconfirmed and ta.crossunder(ef, es) and freshDn
+xUp = ta.crossover(ef, es)
+xDn = ta.crossunder(ef, es)
+buy  = barstate.isconfirmed and xUp and freshUp
+sell = barstate.isconfirmed and xDn and freshDn
 
 gap = math.abs(ef - es)
 squeezing = gap < gap[1] and gap < 0.15 * at
