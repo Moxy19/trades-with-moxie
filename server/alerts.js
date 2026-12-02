@@ -61,6 +61,13 @@ function saveLogs() {
   }
 }
 process.on('SIGTERM', () => { saveLogs(); process.exit(0); });
+// Last line of every alert: a machine-readable copy of the signal for the MT5 auto-trader (mt5/TradesbySciAutoTrader.mq5).
+// RTBOT|version|id|symbol|BUY/SELL|MARKET/LIMIT|entry|sl|tp1|tp2|grade|royalty 0/1|createdAt (unix s)|size
+function robotLine(v, sig) {
+  const n = (x) => (x == null || !isFinite(x) ? '0' : String(+x));
+  return ['RTBOT', v.label, sig.id, sig.symbol, sig.dir, sig.entryType || 'MARKET', n(sig.entry), n(sig.sl), n(sig.tp1), n(sig.tp2),
+    sig.grade || '', sig.unproven ? 1 : 0, Math.round(sig.createdAt || Date.now() / 1000), n(sig.size > 0 ? sig.size : 1)].join('|');
+}
 async function push(title, body, tags) {
   for (let i = 0; i < 3; i++) {
     try {
@@ -84,7 +91,8 @@ async function main() {
         const d = sig.dec, f = (x) => M.fmt(x, d);
         const title = `[${v.label}] ${sig.dir} ${sig.name} ${sig.grade}`;
         const body = `Version: ${v.name || 'TradesbySci ' + v.label}\nEntry ${f(sig.entry)}  SL ${f(sig.sl)}  TP1 ${f(sig.tp1)}${sig.tp2 ? '  TP2 ' + f(sig.tp2) : ''}` +
-          (sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : '') + (sig.unproven ? '\nRoyalty (no proven edge yet)' : '') + '\nEducational, not financial advice.';
+          (sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : '') + (sig.unproven ? '\nRoyalty (no proven edge yet)' : '') + '\nEducational, not financial advice.'
+          + '\n' + robotLine(v, sig);
         console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
         push(title, body, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
       },
