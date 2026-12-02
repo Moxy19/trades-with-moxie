@@ -98,6 +98,16 @@ async function main() {
         console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
         push(title, body, sig.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
       },
+      // Pro only: early warnings about 2 candles (READY) and 1 candle (NEXT) before a signal
+      onPre(p) {
+        if (!ALL && (p.market || 'synthetic') !== 'synthetic') return;
+        const f = (x) => M.fmt(x, p.dec), word = p.dir === 'BUY' ? 'above' : 'below';
+        const title = p.stage === 'READY' ? `[${v.label}] GET READY: ${p.dir} ${p.name} ${p.grade}` : `[${v.label}] ${p.dir} LIKELY NEXT CANDLE: ${p.name} ${p.grade}`;
+        const body = (p.stage === 'READY' ? `If a 2m candle closes ${word} ${f(p.level)}, a ${p.dir} signal fires. Not a signal yet.` : `Price is ${word} ${f(p.level)} now. If this 2m candle closes there (about 1 min), the ${p.dir} signal fires.`) +
+          `\nPlanned entry ${f(p.entry)}  SL ${f(p.sl)}  TP1 ${f(p.tp1)}\nEducational, not financial advice.`;
+        console.log(new Date().toISOString(), title);
+        push(title, body, p.stage === 'READY' ? 'hourglass_flowing_sand' : 'zap');
+      },
     });
     loadLog(v, engine); logged.push({ v, engine });
     const feed = new M.DerivFeed({ onStatus: (s) => console.log(v.label, 'feed:', s) });

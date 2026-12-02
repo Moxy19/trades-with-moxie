@@ -688,6 +688,20 @@ function statusTxt(s) {
   return STATUS_TXT[s.status] || s.status;
 }
 
+// Pro early warnings: READY about 2 candles before a signal, NEXT about 1 candle before. Not a trade on their own.
+function preText(p) {
+  const word = p.dir === 'BUY' ? 'above' : 'below', lv = fmt(p.level, p.dec);
+  return p.stage === 'READY'
+    ? { title: `GET READY: ${p.dir} ${p.name} (${p.grade})`, body: `If a 2m candle closes ${word} ${lv}, a ${p.dir} signal fires. Planned entry about ${fmt(p.entry, p.dec)}, SL ${fmt(p.sl, p.dec)}, TP1 ${fmt(p.tp1, p.dec)}. Not a signal yet: wait for the ${p.dir} alert.` }
+    : { title: `${p.dir} LIKELY NEXT CANDLE: ${p.name} (${p.grade})`, body: `Price is ${word} ${lv} now. If this 2m candle closes there (about 1 minute), the ${p.dir} signal fires. Entry about ${fmt(p.entry, p.dec)}, SL ${fmt(p.sl, p.dec)}, TP1 ${fmt(p.tp1, p.dec)}.` };
+}
+function onPre(p) {
+  const x = preText(p);
+  toast(`<b>${esc(x.title)}</b><br>${esc(x.body)}`, p.stage === 'READY' ? 9000 : 12000);
+  notify(x.title, x.body);
+  const o = phone.get(); if (o.mode === 'off' || (o.mode === 'syn' && (p.market || 'synthetic') !== 'synthetic')) return;
+  phone.send(`[${PHONE_LABEL}] ${x.title}`, x.body + '\nEducational, not financial advice.', p.stage === 'READY' ? 'hourglass_flowing_sand' : 'zap');
+}
 function onSignal(sig) {
   upsert(sig); save();
   if (sig.strategy !== 'LADDER') Promise.resolve().then(() => robot.onSignal(sig)).catch((e) => console.warn('robot', e)); // the robot trades ORB+ only
@@ -712,7 +726,7 @@ function save() { if (S.mode !== 'local') return; clearTimeout(saveT); saveT = s
 function setStatus(s) { S.status = s; renderStrip(); }
 async function bootLocal() {
   S.mode = 'local';
-  engine = new M.Engine(S.cfg, { onSignal, onUpdate });
+  engine = new M.Engine(S.cfg, { onSignal, onUpdate, onPre });
   S.signals = store.get('signals', []);
   // v1.4.3: Royal Ladder removed. Its old trades move to a backup key so the list and stats show ORB+ only.
   { const lad = S.signals.filter((x) => x.strategy === 'LADDER'); if (lad.length) { store.set('signals.ladder', store.get('signals.ladder', []).concat(lad)); S.signals = S.signals.filter((x) => x.strategy !== 'LADDER'); store.set('signals', S.signals); } }

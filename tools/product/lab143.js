@@ -32,8 +32,9 @@ for (const meta of M.DEFAULT_SYMBOLS) {
   const spread = 0.02 * atr15(d.m1);
   for (const s of eng.signals) all.push({ sym: meta.symbol, mk: meta.market, t: s.createdAt, dir: s.dir, st: s.status, R: s.result, tp1: !!s.tp1At,
     mfe: +s.mfeR.toFixed(2), mae: +s.maeR.toFixed(2), r1: +s.r1.toFixed(2), r2: +s.r2.toFixed(2), et: s.entryType, k: s.kind, sc: s.score, g: s.grade, setup: s.setup,
-    un: s.unproven, bias: s.bias, filled: !!s.filledAt, ct: s.closedAt, cost: +(spread / s.risk).toFixed(3) });
+    un: s.unproven, bias: s.bias, filled: !!s.filledAt, ct: s.closedAt, cost: +(spread / s.risk).toFixed(3), pos: s.pos ? s.pos.map((q) => q.how) : null });
+  for (const q of eng.pres || []) (global.PRES = global.PRES || []).push({ sym: q.symbol, stage: q.stage, dir: q.dir, t: q.t });
   process.stderr.write(meta.symbol + ' ' + eng.signals.length + ' | ');
 }
-fs.writeFileSync(out, JSON.stringify({ n: all.length, sigs: all }));
+fs.writeFileSync(out, JSON.stringify({ n: all.length, sigs: all, pres: global.PRES || [] }));
 console.error('\n' + all.length + ' signals ->', out);

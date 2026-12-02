@@ -51,7 +51,9 @@
     unproven: ['mt5', 'stpRNG', 'R_75', '1HZ25V', 'frxEURUSD', 'frxUSDJPY', 'frxUSDCHF', 'frxNZDUSD', 'frxGBPJPY', 'frxEURGBP', 'cryETHUSD', 'frxEURJPY'], // Pro adds EUR/JPY (lost in every 2 Dec test)
     entryMode: 'auto',      // 'auto' = limit back at the edge when the trigger candle over-extends; 'market' = always market; 'skip' = skip over-extended breaks
     r1Min: 0.2, r1Max: 0.2, // Pro: TP1 at 0.2R (2 Dec 2026 lab, 45d x 23 markets after spread: 85% TP1, PF 2.0 vs 77%/PF 1.7 at 0.3R)
-    hideRoyalty: true,      // Pro: Royalty markets publish no signals (they had no edge: PF ~1.0)
+    hideRoyalty: true,
+    preAlerts: true,        // Pro: early warnings before a signal (READY ~2 candles before, NEXT ~1 candle before)
+    preNear: 0.35,          // READY when the 2m close is within this share of the range height from the trigger level      // Pro: Royalty markets publish no signals (they had no edge: PF ~1.0)
     r2Min: 1.8, r2Max: 3,   // TP2 bounds in R (2x range height)
     // Royal Ladder: OFF since v1.4.3 (25 Nov 2026 lab: 1464 trades, -40R; removing it lifted PF 1.34 -> 1.70).
     // The decoded + refined gold-signal strategy (limit at fresh 15m swing points, 5-TP ladder).
@@ -260,6 +262,12 @@
       const trig = this.cfg.triggerTf === G.M5 ? G.M5 : G.M2;
       if (closed[trig] && st.ready) this._evaluate(st, closed[trig], trig);
       if (closed[G.M15] && st.ready && this._ladderOn(st)) this._ladder(st, closed[G.M15]);
+      // Pro early warnings: "get ready" about 2 candles before a signal, "next candle" about 1 candle before
+      if (this.cfg.preAlerts && st.ready && trig === G.M2) {
+        if (closed[trig]) this._preReady(st, closed[trig]);
+        const m = this.mode === 'backtest' ? bar : closed[60];
+        if (m && m.t % G.M2 === 0 && st.series[G.M2].forming) this._preNext(st, st.series[G.M2].forming);
+      }
       // 3) track open signals with the newest data
       const isNewMinute = !prevForming || bar.t > prevForming.t;
       let hi = bar.c, lo = bar.c;
@@ -270,6 +278,50 @@
         if (sig.strategy === 'LADDER') this._trackLadder(sig, st, hi, lo, now, bar.c);
         else this._track(sig, st, hi, lo, now, bar.c, isNewMinute);
       }
+    }
+
+    // ---------- Pro early warnings ----------
+    // Dry-run the real signal rules on a hypothetical 2m candle, then undo every side effect.
+    _probe(st, bar2) {
+      const b = st.block; if (!b) return [];
+      const keep = { flags: [b.brokeUp, b.brokeDn, b.retestUp, b.retestDn], guard: Object.assign({}, st.guard), n: this.signals.length, hooks: this.hooks };
+      this.hooks = {};
+      try { this._evaluate(st, bar2, G.M2); } finally { this.hooks = keep.hooks; }
+      const made = this.signals.splice(keep.n);
+      [b.brokeUp, b.brokeDn, b.retestUp, b.retestDn] = keep.flags; st.guard = keep.guard;
+      return made;
+    }
+    _pre(st, stage, sig, level, t) {
+      const b = st.block, key = b.start + ':' + sig.dir + ':' + stage;
+      st.preSent = st.preSent || {};
+      if (st.preSent[key]) return; st.preSent[key] = true;
+      const pre = { symbol: st.symbol, name: st.name, market: st.market, dec: st.dec, stage, dir: sig.dir, level, t, grade: sig.grade, score: sig.score, unproven: sig.unproven,
+        entry: sig.entry, sl: sig.sl, tp1: sig.tp1, tp2: sig.tp2 };
+      (this.pres = this.pres || []).push(pre);
+      this.hooks.onPre && this.hooks.onPre(pre);
+    }
+    // At a 2m close: price is close to the trigger level and a close just beyond it would pass every filter.
+    _preReady(st, bar2) {
+      const b = st.block, cfg = this.cfg; if (!b || !b.done || this.openSignals(st.symbol).length) return;
+      const T = bar2.t + G.M2 * 2; if (T <= b.orEnd || T > b.end || T < cfg.signalsEnabledFrom) return;
+      const h = b.hi - b.lo; if (!(h > 0)) return;
+      const buf = h * cfg.bufferFrac, near = (cfg.preNear == null ? 0.35 : cfg.preNear) * h;
+      for (const [dir, done, lvl] of [['BUY', b.brokeUp, b.hi + buf], ['SELL', b.brokeDn, b.lo - buf]]) {
+        if (done) continue;
+        const sgn = dir === 'BUY' ? 1 : -1, gap = sgn * (lvl - bar2.c);
+        if (gap <= 0 || gap > near) continue;
+        const px = lvl + sgn * 0.05 * h;
+        const made = this._probe(st, { t: bar2.t + G.M2, o: bar2.c, h: Math.max(bar2.c, px), l: Math.min(bar2.c, px), c: px });
+        const sig = made.find((x) => x.dir === dir);
+        if (sig) this._pre(st, 'READY', sig, lvl, bar2.t + G.M2);
+      }
+    }
+    // One minute into a 2m candle: if it closed right now, the real rules would fire.
+    _preNext(st, f) {
+      const b = st.block; if (!b || !b.done || this.openSignals(st.symbol).length) return;
+      const made = this._probe(st, { t: f.t, o: f.o, h: f.h, l: f.l, c: f.c });
+      const h = b.hi - b.lo, buf = h * this.cfg.bufferFrac;
+      for (const sig of made) this._pre(st, 'NEXT', sig, sig.dir === 'BUY' ? b.hi + buf : b.lo - buf, f.t + 60);
     }
 
     // ---------- opening range ----------
