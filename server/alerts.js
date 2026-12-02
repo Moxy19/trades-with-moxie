@@ -18,7 +18,9 @@ if (!TOPIC) { console.error('NTFY_TOPIC is not set'); process.exit(1); }
 
 // Same settings each page uses on a fresh browser (see the page's applyMgmt / cfgVer steps).
 const VERSIONS = [
-  { label: 'v1.4.3', file: 'engine/moxie-engine.js', mgmt: null },
+  // Main page as it really runs in the browser since 24 Nov (saved settings: TP1 0.3R, 1H trend only), so alerts match the page.
+  { label: 'v1.4.3', file: 'engine/moxie-engine.js', mgmt: null, extra: { trendMode: 'strict', r1Min: 0.3, r1Max: 0.3 } },
+  { label: 'Pro', file: 'pro/moxie-engine.js', mgmt: null, name: 'TradesbySci Pro' }, // v1.5 test: TP1 0.2R, Royalty markets off
   { label: 'v1.11.1', file: 'server/engines/v1.11.1.js', mgmt: 'quality' },
   { label: 'v1.14.1', file: 'server/engines/v1.14.1.js', mgmt: 'volume' },
   { label: 'v1.15.1', file: 'v115/moxie-engine.js', mgmt: 'volume', extra: { softStop: null } },
