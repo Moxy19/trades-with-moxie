@@ -6,6 +6,9 @@
 // Backtest after spread: Vol/Step 100 days T1 58% T2 31% T3 21% T4 15%, PF 1.34 at 1R, 1.44 box.
 // Boom/Crash 45 days (4H mode): T1 60%, PF 1.34 at 1R, 1.52 box (less data: treat as a test).
 // READY dots = higher TF has crossed and the chart's lines are squeezing (heads-up only, NOT backtested).
+// 70%+ mode (2 Dec lab, Vol/Step 100 days, after spread): take profit at 0.5R -> 75% wins, PF 1.45, ~1.4/day (7 mkts).
+// Add the 4H filter (4H brown above black for BUY, below for SELL) -> 80% wins (81/79 halves), PF 1.88, ~0.6/day.
+// Coin-flip sides and random prices on the same rules: 65-74% wins, PF 0.87-1.33.
 //@version=6
 indicator("TradesbySci Line Fractal", overlay = true, max_labels_count = 400, max_lines_count = 400, max_boxes_count = 200)
 
@@ -18,6 +21,8 @@ showEmas = input.bool(true, "Show brown/black EMAs")
 showBox  = input.bool(true, "Draw LONG/SHORT box with SL and T1-T4")
 showRdy  = input.bool(true, "Show READY dots (not backtested)")
 boxLen   = input.int(20, "Box width (bars)", minval = 2)
+tpR      = input.float(0.5, "Take profit (R) - 0.5 = the 70%+ setting", step = 0.1)
+use4h    = input.bool(true, "Only trade with the 4H trend (80% setting, fewer signals)")
 
 isBC = str.contains(str.upper(syminfo.ticker), "BOOM") or str.contains(str.upper(syminfo.ticker), "CRASH")
 htf  = htfIn == "Auto" ? (isBC ? "240" : "60") : htfIn
@@ -39,10 +44,20 @@ htfState() =>
 freshUp = hDir == 1 and not na(hSince) and hSince <= win - 1
 freshDn = hDir == -1 and not na(hSince) and hSince <= win - 1
 
+// 4H brown vs black on closed 4H candles (Boom/Crash already use 4H as the higher TF, so the filter is skipped there)
+h4State() =>
+    f = ta.ema(close, fastLen)
+    s = ta.ema(close, slowLen)
+    d = f > s ? 1 : f < s ? -1 : 0
+    d[1]
+h4Dir = request.security(syminfo.tickerid, "240", h4State(), lookahead = barmerge.lookahead_on)
+h4Up = not use4h or isBC or h4Dir == 1
+h4Dn = not use4h or isBC or h4Dir == -1
+
 xUp = ta.crossover(ef, es)
 xDn = ta.crossunder(ef, es)
-buy  = barstate.isconfirmed and xUp and freshUp
-sell = barstate.isconfirmed and xDn and freshDn
+buy  = barstate.isconfirmed and xUp and freshUp and h4Up
+sell = barstate.isconfirmed and xDn and freshDn and h4Dn
 
 gap = math.abs(ef - es)
 squeezing = gap < gap[1] and gap < 0.15 * at
@@ -64,13 +79,16 @@ drawTrade(int dir) =>
         p = e + dir * k * r
         line.new(bar_index, p, x2, p, color = #4caf50, style = line.style_dotted)
         label.new(x2, p, "T" + str.tostring(k) + " " + str.tostring(k) + "R", style = label.style_label_left, color = color.new(color.black, 100), textcolor = #4caf50, size = size.small)
+    tp = e + dir * tpR * r
+    line.new(bar_index, tp, x2, tp, color = #ffc107, width = 2)
+    label.new(x2, tp, "TP " + str.tostring(tpR) + "R", style = label.style_label_left, color = color.new(color.black, 100), textcolor = #ffc107, size = size.small)
 
 if buy
-    label.new(bar_index, low - 0.3 * at, "BUY", style = label.style_label_up, color = #4caf50, textcolor = color.white, size = size.small, tooltip = "SL " + str.tostring(close - stopAtr * at, format.mintick) + " | T1 " + str.tostring(close + stopAtr * at, format.mintick))
+    label.new(bar_index, low - 0.3 * at, "BUY", style = label.style_label_up, color = #4caf50, textcolor = color.white, size = size.small, tooltip = "SL " + str.tostring(close - stopAtr * at, format.mintick) + " | TP " + str.tostring(close + tpR * stopAtr * at, format.mintick))
     if showBox
         drawTrade(1)
 if sell
-    label.new(bar_index, high + 0.3 * at, "SELL", style = label.style_label_down, color = #e91e63, textcolor = color.white, size = size.small, tooltip = "SL " + str.tostring(close + stopAtr * at, format.mintick) + " | T1 " + str.tostring(close - stopAtr * at, format.mintick))
+    label.new(bar_index, high + 0.3 * at, "SELL", style = label.style_label_down, color = #e91e63, textcolor = color.white, size = size.small, tooltip = "SL " + str.tostring(close + stopAtr * at, format.mintick) + " | TP " + str.tostring(close - tpR * stopAtr * at, format.mintick))
     if showBox
         drawTrade(-1)
 

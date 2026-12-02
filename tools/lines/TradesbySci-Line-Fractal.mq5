@@ -14,6 +14,8 @@
 //| T2 31%, T3 21%, T4 15%, PF 1.34 at 1R, 1.44 box plan, both       |
 //| halves positive, beats coin flip. Boom/Crash 45 days (H4 mode):  |
 //| T1 60%, PF 1.34 at 1R, 1.52 box - fewer data, treat as a test.   |
+//| 70%+ setting (default): TP 0.5R -> 75% wins, PF 1.45 (Vol/Step).  |
+//| Plus H4 filter -> 80% wins, PF 1.88, ~0.6 signals/day, 7 mkts.    |
 //| Pushes alerts to the MT5 phone app (Tools > Options >            |
 //| Notifications > MetaQuotes ID) while this desktop chart is open. |
 //+------------------------------------------------------------------+
@@ -45,6 +47,8 @@ input int    InpSlow              = 21;     // Black EMA
 input int    InpWindow            = 6;      // Higher-TF cross must be within this many HTF candles
 input double InpStopATR           = 1.5;    // Stop = ATR(14) x
 input int    InpBoxBars           = 20;     // Width of the trade box (bars)
+input double InpTPR               = 0.5;    // Take profit in R (0.5 = the 70%+ setting)
+input bool   InpUse4H             = true;   // Only trade with the H4 trend (80% setting, fewer signals)
 input int    InpHistory           = 3000;   // Bars of history to mark
 input bool   InpShowEMAs          = true;   // Show brown/black EMAs
 input bool   InpShowBox           = true;   // Draw LONG/SHORT box with SL and T1-T4
@@ -54,7 +58,8 @@ input color  InpProfitColor       = C'60,200,60';
 input color  InpRiskColor         = C'230,120,200';
 
 double bFast[], bSlow[], bBuy[], bSell[];
-int hFast = INVALID_HANDLE, hSlow = INVALID_HANDLE, hAtr = INVALID_HANDLE, hHF = INVALID_HANDLE, hHS = INVALID_HANDLE;
+int hFast = INVALID_HANDLE, hSlow = INVALID_HANDLE, hAtr = INVALID_HANDLE, hHF = INVALID_HANDLE, hHS = INVALID_HANDLE, h4F = INVALID_HANDLE, h4S = INVALID_HANDLE;
+bool gIsBC = false;
 ENUM_TIMEFRAMES gHTF;
 string PFX = "TBS_LF_";
 datetime gLastAlert = 0;
@@ -83,6 +88,9 @@ int OnInit()
    hAtr  = iATR(_Symbol, _Period, 14);
    hHF   = iMA(_Symbol, gHTF, InpFast, 0, MODE_EMA, PRICE_CLOSE);
    hHS   = iMA(_Symbol, gHTF, InpSlow, 0, MODE_EMA, PRICE_CLOSE);
+   h4F   = iMA(_Symbol, PERIOD_H4, InpFast, 0, MODE_EMA, PRICE_CLOSE);
+   h4S   = iMA(_Symbol, PERIOD_H4, InpSlow, 0, MODE_EMA, PRICE_CLOSE);
+   { string u = _Symbol; StringToUpper(u); gIsBC = StringFind(u, "BOOM") >= 0 || StringFind(u, "CRASH") >= 0; }
    if(hFast == INVALID_HANDLE || hSlow == INVALID_HANDLE || hAtr == INVALID_HANDLE || hHF == INVALID_HANDLE || hHS == INVALID_HANDLE) return INIT_FAILED;
    IndicatorSetString(INDICATOR_SHORTNAME, "TradesbySci Line Fractal (" + EnumToString(gHTF) + ")");
    return INIT_SUCCEEDED;
@@ -110,6 +118,16 @@ int HtfFresh(datetime t)
       if(a != o) return (a == now ? now : 0);   // most recent cross must be in today's direction
    }
    return 0;
+}
+
+// H4 brown vs black on the last H4 candle closed by time t (1 up, -1 down, 0 unknown)
+int H4Dir(datetime t)
+{
+   int b = iBarShift(_Symbol, PERIOD_H4, t, false);
+   if(b < 0) return 0;
+   double f[1], s[1];
+   if(CopyBuffer(h4F, 0, b + 1, 1, f) < 1 || CopyBuffer(h4S, 0, b + 1, 1, s) < 1) return 0;
+   return Sgn(f[0] - s[0]);
 }
 
 void HLine(string name, datetime t1, datetime t2, double p, color c, ENUM_LINE_STYLE st, string txt)
@@ -149,6 +167,7 @@ void DrawTrade(datetime t0, int dir, double e, double risk)
    HLine(id + "sl", t0, t2, sl, clrDeepPink, STYLE_DASH, "SL -1R");
    for(int k = 1; k <= 4; k++)
       HLine(id + "t" + IntegerToString(k), t0, t2, e + dir * k * risk, clrLime, STYLE_DOT, "T" + IntegerToString(k) + " " + IntegerToString(k) + "R");
+   HLine(id + "tp", t0, t2, e + dir * InpTPR * risk, clrGold, STYLE_SOLID, "TP " + DoubleToString(InpTPR, 1) + "R");
 }
 
 int OnCalculate(const int rates_total, const int prev_calculated, const datetime &time[], const double &open[],
@@ -170,6 +189,7 @@ int OnCalculate(const int rates_total, const int prev_calculated, const datetime
       if(cr == 0) continue;
       datetime tc = time[i] + (datetime)PeriodSeconds();  // this candle's close time
       if(HtfFresh(tc) != cr) continue;
+      if(InpUse4H && !gIsBC && H4Dir(tc) != cr) continue;   // Boom/Crash already use H4 as the higher TF
       double risk = InpStopATR * at[i];
       if(cr > 0) bBuy[i] = low[i] - 0.3 * at[i]; else bSell[i] = high[i] + 0.3 * at[i];
       if(InpShowBox) DrawTrade(time[i], cr, close[i], risk);
@@ -177,9 +197,9 @@ int OnCalculate(const int rates_total, const int prev_calculated, const datetime
       {
          gLastAlert = time[i];
          int dg = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
-         string msg = StringFormat("TradesbySci %s %s M%d @%s SL %s T1 %s T2 %s", cr > 0 ? "BUY" : "SELL", _Symbol, PeriodSeconds() / 60,
+         string msg = StringFormat("TradesbySci %s %s M%d @%s SL %s TP %s", cr > 0 ? "BUY" : "SELL", _Symbol, PeriodSeconds() / 60,
                                    DoubleToString(close[i], dg), DoubleToString(close[i] - cr * risk, dg),
-                                   DoubleToString(close[i] + cr * risk, dg), DoubleToString(close[i] + cr * 2 * risk, dg));
+                                   DoubleToString(close[i] + cr * InpTPR * risk, dg));
          if(InpPopup) Alert(msg);
          if(InpPush) SendNotification(msg);
       }
