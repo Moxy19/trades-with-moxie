@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const M = require('../../v116/moxie-engine.js');
 const DAYS = +(process.env.DAYS || 45);
-const out = path.join(__dirname, 'data'); fs.mkdirSync(out, { recursive: true });
+const out = path.join(__dirname, process.env.OUT || 'data'); fs.mkdirSync(out, { recursive: true });
 const list = process.env.SYMBOLS ? process.env.SYMBOLS.split(',') : M.DEFAULT_SYMBOLS.map((s) => s.symbol);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {

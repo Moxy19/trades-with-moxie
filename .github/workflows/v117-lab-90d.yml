@@ -1,0 +1,32 @@
+# IRL->ERL 90-day test: downloads ~100 days of Deriv candles for the Volatility/Step markets on GitHub's servers
+# and commits them to tools/v117/data90 on this lab branch. Lab data only; nothing is deployed.
+name: v1.17 lab data 90d
+on:
+  push:
+    branches: ['claude/project-thread-wikvap']
+    paths: ['tools/v117/FETCH90']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v117/fetch.js
+        env:
+          DAYS: '100'
+          OUT: 'data90'
+          SYMBOLS: '1HZ25V,stpRNG,R_25,R_50,R_75,R_100,1HZ75V'
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/v117/data90
+          git commit -m "lab: 100 days of Deriv candles (Vol/Step)" || exit 0
+          git pull --rebase origin ${GITHUB_REF_NAME} || true
+          git push origin HEAD:${GITHUB_REF_NAME}
