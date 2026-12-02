@@ -1,8 +1,8 @@
 name: TradesbySci engine
 
 # Runs the SMC signal engine on GitHub's servers and writes live signals into
-# Supabase. Scheduled every 5 min; each run scans ~every 20s for ~4.8 min so
-# coverage is effectively continuous. Free & unlimited on this public repo.
+# Supabase. Each run scans every 20s for ~5h45m, then starts the next run itself
+# (GitHub skips most */5 cron runs). The cron stays as a backup restart.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -12,10 +12,14 @@ concurrency:
   group: tbs-engine
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 356
     defaults:
       run:
         working-directory: tbs-engine
@@ -34,4 +38,12 @@ jobs:
           TBS_MIN_SCORE: ${{ vars.TBS_MIN_SCORE }}
           TBS_CROSS_MODE: ${{ vars.TBS_CROSS_MODE }}
           POLL_MS: "20000"
-          RUN_SECONDS: "285"
+          RUN_SECONDS: "20700"
+      - name: Start the next run (GitHub's hourly cron is often skipped)
+        if: always()
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/tbs-engine.yml/dispatches" -d '{"ref":"main"}'

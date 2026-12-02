@@ -1,0 +1,78 @@
+// TradesbySci Line Fractal (EMA 9/21) - TradingView, 2 Dec 2026. Educational, not financial advice.
+// BUY : the higher-TF brown EMA 9 crossed above black EMA 21, and within the next 6 higher-TF candles
+//       the chart's EMA 9 crosses above EMA 21 too -> B on that candle's close. SELL is the mirror.
+// Higher TF: Auto = 4H on Boom/Crash, 1H on everything else. Use on the 15m chart (what was backtested).
+// Stop = 1.5 x ATR(14). T1..T4 = 1R..4R, SL to entry after T1 (box plan: close 1/4 at each target).
+// Backtest after spread: Vol/Step 100 days T1 58% T2 31% T3 21% T4 15%, PF 1.34 at 1R, 1.44 box.
+// Boom/Crash 45 days (4H mode): T1 60%, PF 1.34 at 1R, 1.52 box (less data: treat as a test).
+// READY dots = higher TF has crossed and the chart's lines are squeezing (heads-up only, NOT backtested).
+//@version=6
+indicator("TradesbySci Line Fractal", overlay = true, max_labels_count = 400, max_lines_count = 400, max_boxes_count = 200)
+
+htfIn    = input.string("Auto", "Higher timeframe", options = ["Auto", "60", "240"])
+fastLen  = input.int(9, "Brown EMA", minval = 1)
+slowLen  = input.int(21, "Black EMA", minval = 2)
+win      = input.int(6, "Higher-TF cross must be within this many HTF candles", minval = 1)
+stopAtr  = input.float(1.5, "Stop = ATR(14) x", step = 0.1)
+showEmas = input.bool(true, "Show brown/black EMAs")
+showBox  = input.bool(true, "Draw LONG/SHORT box with SL and T1-T4")
+showRdy  = input.bool(true, "Show READY dots (not backtested)")
+boxLen   = input.int(20, "Box width (bars)", minval = 2)
+
+isBC = str.contains(str.upper(syminfo.ticker), "BOOM") or str.contains(str.upper(syminfo.ticker), "CRASH")
+htf  = htfIn == "Auto" ? (isBC ? "240" : "60") : htfIn
+
+ef = ta.ema(close, fastLen)
+es = ta.ema(close, slowLen)
+at = ta.atr(14)
+plot(showEmas ? ef : na, "EMA 9 (brown)", color = #ff5722)
+plot(showEmas ? es : na, "EMA 21 (black)", color = color.black)
+
+// Higher timeframe, closed candles only (no repainting)
+htfState() =>
+    f = ta.ema(close, fastLen)
+    s = ta.ema(close, slowLen)
+    d = f > s ? 1 : f < s ? -1 : 0
+    since = ta.barssince(ta.cross(f, s))
+    [d[1], since[1]]
+[hDir, hSince] = request.security(syminfo.tickerid, htf, htfState(), lookahead = barmerge.lookahead_on)
+freshUp = hDir == 1 and not na(hSince) and hSince <= win - 1
+freshDn = hDir == -1 and not na(hSince) and hSince <= win - 1
+
+xUp = ta.crossover(ef, es)
+xDn = ta.crossunder(ef, es)
+buy  = barstate.isconfirmed and xUp and freshUp
+sell = barstate.isconfirmed and xDn and freshDn
+
+gap = math.abs(ef - es)
+squeezing = gap < gap[1] and gap < 0.15 * at
+plotshape(showRdy and barstate.isconfirmed and freshUp and ef < es and squeezing, "READY buy", shape.circle, location.belowbar, color.new(#4caf50, 40), size = size.tiny)
+plotshape(showRdy and barstate.isconfirmed and freshDn and ef > es and squeezing, "READY sell", shape.circle, location.abovebar, color.new(#e91e63, 40), size = size.tiny)
+
+drawTrade(int dir) =>
+    e = close
+    r = stopAtr * at
+    sl = e - dir * r
+    x2 = bar_index + boxLen
+    box.new(bar_index, math.max(e, e + dir * 4 * r), x2, math.min(e, e + dir * 4 * r), border_color = color.new(#4caf50, 60), bgcolor = color.new(#4caf50, 80))
+    box.new(bar_index, math.max(e, sl), x2, math.min(e, sl), border_color = color.new(#e91e63, 60), bgcolor = color.new(#e91e63, 80))
+    line.new(bar_index, e, x2, e, color = color.gray)
+    label.new(x2, e, dir > 0 ? "LONG" : "SHORT", style = label.style_label_left, color = color.new(color.black, 100), textcolor = dir > 0 ? #4caf50 : #e91e63, size = size.small)
+    line.new(bar_index, sl, x2, sl, color = #e91e63, style = line.style_dashed)
+    label.new(x2, sl, "SL -1R", style = label.style_label_left, color = color.new(color.black, 100), textcolor = #e91e63, size = size.small)
+    for k = 1 to 4
+        p = e + dir * k * r
+        line.new(bar_index, p, x2, p, color = #4caf50, style = line.style_dotted)
+        label.new(x2, p, "T" + str.tostring(k) + " " + str.tostring(k) + "R", style = label.style_label_left, color = color.new(color.black, 100), textcolor = #4caf50, size = size.small)
+
+if buy
+    label.new(bar_index, low - 0.3 * at, "BUY", style = label.style_label_up, color = #4caf50, textcolor = color.white, size = size.small, tooltip = "SL " + str.tostring(close - stopAtr * at, format.mintick) + " | T1 " + str.tostring(close + stopAtr * at, format.mintick))
+    if showBox
+        drawTrade(1)
+if sell
+    label.new(bar_index, high + 0.3 * at, "SELL", style = label.style_label_down, color = #e91e63, textcolor = color.white, size = size.small, tooltip = "SL " + str.tostring(close + stopAtr * at, format.mintick) + " | T1 " + str.tostring(close - stopAtr * at, format.mintick))
+    if showBox
+        drawTrade(-1)
+
+alertcondition(buy, "Line Fractal BUY", "TradesbySci BUY {{ticker}} {{interval}} at {{close}}")
+alertcondition(sell, "Line Fractal SELL", "TradesbySci SELL {{ticker}} {{interval}} at {{close}}")

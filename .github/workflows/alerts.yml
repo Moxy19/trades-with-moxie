@@ -9,6 +9,9 @@ on:
 concurrency:
   group: phone-alerts
   cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
 jobs:
   alerts:
     runs-on: ubuntu-latest
@@ -33,3 +36,10 @@ jobs:
           RUN_MINUTES: '350'
           MARKETS: syn
         run: node server/alerts.js
+      - name: Start the next run (GitHub's hourly cron is often skipped)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/alerts.yml/dispatches" -d '{"ref":"main"}'
