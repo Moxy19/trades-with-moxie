@@ -4,20 +4,20 @@ name: v1.17 lab data 90d
 on:
   push:
     branches: ['claude/project-thread-wikvap']
-    paths: ['tools/v117/FETCH90']
+    paths: ['tools/v117/FETCH90', 'tools/v117/fetch90.js']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/v117/fetch.js
+      - run: node tools/v117/fetch90.js
         env:
           DAYS: '100'
           OUT: 'data90'
