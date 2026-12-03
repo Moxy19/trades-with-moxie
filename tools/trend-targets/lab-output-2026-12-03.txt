@@ -1,0 +1,75 @@
+=== chart TF 60s, golden rule ON (real 100d data)
+TF=60s HTF=true RAND=false look=20 days=100
+R_25         n= 4844  48.4/d  T1 50% T2 34% T3 26% T4 21% | TP=1R +0.003R PF 1.01 | TP=2R +0.017R PF 1.03 | TP=4R +0.023R PF 1.03
+1HZ25V       n= 4798  48.0/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.013R PF 0.97 | TP=2R -0.009R PF 0.99 | TP=4R -0.002R PF 1.00
+stpRNG       n= 4593  45.9/d  T1 50% T2 34% T3 26% T4 20% | TP=1R -0.005R PF 0.99 | TP=2R +0.005R PF 1.01 | TP=4R +0.007R PF 1.01
+R_50         n= 4897  49.0/d  T1 50% T2 34% T3 26% T4 21% | TP=1R -0.003R PF 0.99 | TP=2R +0.006R PF 1.01 | TP=4R +0.047R PF 1.06
+R_75         n= 4736  47.4/d  T1 50% T2 33% T3 25% T4 19% | TP=1R -0.015R PF 0.97 | TP=2R -0.018R PF 0.97 | TP=4R -0.041R PF 0.95
+R_100        n= 4818  48.2/d  T1 49% T2 33% T3 24% T4 19% | TP=1R -0.020R PF 0.96 | TP=2R -0.028R PF 0.96 | TP=4R -0.048R PF 0.94
+1HZ75V       n= 4682  46.8/d  T1 49% T2 32% T3 24% T4 19% | TP=1R -0.020R PF 0.96 | TP=2R -0.034R PF 0.95 | TP=4R -0.037R PF 0.95
+ALL          n=33368 333.7/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.010R PF 0.98 | TP=2R -0.009R PF 0.99 | TP=4R -0.007R PF 0.99
+1st half     n=16657 166.6/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.009R PF 0.98 | TP=2R -0.014R PF 0.98 | TP=4R -0.031R PF 0.96
+2nd half     n=16711 167.1/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.011R PF 0.98 | TP=2R -0.003R PF 1.00 | TP=4R +0.017R PF 1.02
+--- golden rule OFF
+ALL          n=52108 521.1/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.010R PF 0.98 | TP=2R -0.006R PF 0.99 | TP=4R -0.004R PF 0.99
+1st half     n=26043 260.4/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.006R PF 0.99 | TP=2R -0.003R PF 1.00 | TP=4R -0.009R PF 0.99
+2nd half     n=26065 260.6/d  T1 50% T2 33% T3 25% T4 20% | TP=1R -0.015R PF 0.97 | TP=2R -0.009R PF 0.99 | TP=4R +0.000R PF 1.00
+--- RANDOM entries, same stops (control)
+ALL          n= 9516  95.2/d  T1 50% T2 34% T3 26% T4 20% | TP=1R -0.028R PF 0.95 | TP=2R +0.011R PF 1.02 | TP=4R +0.002R PF 1.00
+1st half     n= 4745  47.5/d  T1 49% T2 34% T3 25% T4 20% | TP=1R -0.041R PF 0.92 | TP=2R -0.004R PF 0.99 | TP=4R -0.022R PF 0.97
+2nd half     n= 4771  47.7/d  T1 50% T2 35% T3 26% T4 21% | TP=1R -0.014R PF 0.97 | TP=2R +0.026R PF 1.04 | TP=4R +0.026R PF 1.03
+--- same indicator on COIN-FLIP data
+ALL          n=32550 325.5/d  T1 49% T2 33% T3 25% T4 20% | TP=1R -0.017R PF 0.97 | TP=2R -0.017R PF 0.97 | TP=4R -0.005R PF 0.99
+1st half     n=16284 162.8/d  T1 50% T2 34% T3 26% T4 21% | TP=1R -0.008R PF 0.98 | TP=2R +0.003R PF 1.00 | TP=4R +0.031R PF 1.04
+2nd half     n=16266 162.7/d  T1 49% T2 32% T3 24% T4 19% | TP=1R -0.026R PF 0.95 | TP=2R -0.038R PF 0.94 | TP=4R -0.041R PF 0.95
+
+=== chart TF 300s, golden rule ON (real 100d data)
+TF=300s HTF=true RAND=false look=20 days=100
+R_25         n=  900   9.0/d  T1 52% T2 36% T3 27% T4 19% | TP=1R +0.030R PF 1.06 | TP=2R +0.075R PF 1.12 | TP=4R -0.010R PF 0.99
+1HZ25V       n=  898   9.0/d  T1 52% T2 35% T3 27% T4 19% | TP=1R +0.037R PF 1.08 | TP=2R +0.030R PF 1.04 | TP=4R -0.013R PF 0.98
+stpRNG       n=  899   9.0/d  T1 49% T2 31% T3 23% T4 17% | TP=1R -0.032R PF 0.94 | TP=2R -0.073R PF 0.89 | TP=4R -0.103R PF 0.87
+R_50         n=  913   9.1/d  T1 51% T2 35% T3 27% T4 19% | TP=1R +0.018R PF 1.04 | TP=2R +0.045R PF 1.07 | TP=4R -0.022R PF 0.97
+R_75         n=  877   8.8/d  T1 49% T2 32% T3 22% T4 18% | TP=1R -0.015R PF 0.97 | TP=2R -0.031R PF 0.95 | TP=4R -0.083R PF 0.90
+R_100        n=  902   9.0/d  T1 49% T2 29% T3 20% T4 14% | TP=1R -0.025R PF 0.95 | TP=2R -0.122R PF 0.83 | TP=4R -0.242R PF 0.70
+1HZ75V       n=  886   8.9/d  T1 49% T2 34% T3 24% T4 18% | TP=1R -0.026R PF 0.95 | TP=2R +0.009R PF 1.01 | TP=4R -0.077R PF 0.90
+ALL          n= 6275  62.8/d  T1 50% T2 33% T3 24% T4 18% | TP=1R -0.002R PF 1.00 | TP=2R -0.009R PF 0.99 | TP=4R -0.079R PF 0.90
+1st half     n= 3100  31.0/d  T1 50% T2 32% T3 23% T4 16% | TP=1R -0.008R PF 0.98 | TP=2R -0.041R PF 0.94 | TP=4R -0.139R PF 0.83
+2nd half     n= 3175  31.8/d  T1 51% T2 34% T3 26% T4 19% | TP=1R +0.004R PF 1.01 | TP=2R +0.021R PF 1.03 | TP=4R -0.020R PF 0.97
+--- golden rule OFF
+ALL          n=10012 100.1/d  T1 50% T2 33% T3 24% T4 17% | TP=1R -0.003R PF 0.99 | TP=2R -0.011R PF 0.98 | TP=4R -0.095R PF 0.88
+1st half     n= 4955  49.5/d  T1 50% T2 33% T3 23% T4 17% | TP=1R -0.003R PF 0.99 | TP=2R -0.027R PF 0.96 | TP=4R -0.133R PF 0.83
+2nd half     n= 5057  50.6/d  T1 50% T2 34% T3 25% T4 18% | TP=1R -0.003R PF 0.99 | TP=2R +0.004R PF 1.01 | TP=4R -0.058R PF 0.93
+--- RANDOM entries, same stops (control)
+ALL          n= 1906  19.1/d  T1 50% T2 34% T3 25% T4 19% | TP=1R -0.011R PF 0.98 | TP=2R +0.012R PF 1.02 | TP=4R -0.051R PF 0.94
+1st half     n=  947   9.5/d  T1 49% T2 34% T3 24% T4 19% | TP=1R -0.034R PF 0.93 | TP=2R +0.011R PF 1.02 | TP=4R -0.075R PF 0.91
+2nd half     n=  959   9.6/d  T1 52% T2 34% T3 25% T4 20% | TP=1R +0.012R PF 1.02 | TP=2R +0.013R PF 1.02 | TP=4R -0.027R PF 0.97
+--- same indicator on COIN-FLIP data
+ALL          n= 6297  63.0/d  T1 49% T2 33% T3 24% T4 18% | TP=1R -0.018R PF 0.96 | TP=2R -0.010R PF 0.98 | TP=4R -0.054R PF 0.93
+1st half     n= 3220  32.2/d  T1 50% T2 35% T3 26% T4 20% | TP=1R -0.006R PF 0.99 | TP=2R +0.030R PF 1.05 | TP=4R +0.024R PF 1.03
+2nd half     n= 3077  30.8/d  T1 49% T2 32% T3 23% T4 16% | TP=1R -0.031R PF 0.94 | TP=2R -0.052R PF 0.92 | TP=4R -0.137R PF 0.83
+
+=== chart TF 900s, golden rule ON (real 100d data)
+TF=900s HTF=true RAND=false look=20 days=100
+R_25         n=  276   2.8/d  T1 50% T2 29% T3 13% T4 7% | TP=1R +0.000R PF 1.00 | TP=2R -0.062R PF 0.90 | TP=4R -0.399R PF 0.41
+1HZ25V       n=  292   2.9/d  T1 51% T2 30% T3 14% T4 7% | TP=1R +0.030R PF 1.06 | TP=2R +0.006R PF 1.01 | TP=4R -0.387R PF 0.40
+stpRNG       n=  272   2.7/d  T1 46% T2 26% T3 17% T4 6% | TP=1R -0.081R PF 0.85 | TP=2R -0.143R PF 0.78 | TP=4R -0.434R PF 0.37
+R_50         n=  294   2.9/d  T1 51% T2 32% T3 17% T4 9% | TP=1R +0.010R PF 1.02 | TP=2R +0.010R PF 1.02 | TP=4R -0.307R PF 0.53
+R_75         n=  256   2.6/d  T1 47% T2 31% T3 18% T4 10% | TP=1R -0.058R PF 0.89 | TP=2R -0.023R PF 0.96 | TP=4R -0.285R PF 0.58
+R_100        n=  292   2.9/d  T1 44% T2 24% T3 11% T4 6% | TP=1R -0.114R PF 0.79 | TP=2R -0.199R PF 0.71 | TP=4R -0.459R PF 0.34
+1HZ75V       n=  277   2.8/d  T1 48% T2 31% T3 16% T4 7% | TP=1R -0.026R PF 0.95 | TP=2R +0.017R PF 1.03 | TP=4R -0.380R PF 0.42
+ALL          n= 1959  19.6/d  T1 48% T2 29% T3 15% T4 7% | TP=1R -0.033R PF 0.93 | TP=2R -0.056R PF 0.91 | TP=4R -0.379R PF 0.43
+1st half     n=  970   9.7/d  T1 46% T2 27% T3 12% T4 5% | TP=1R -0.073R PF 0.86 | TP=2R -0.127R PF 0.81 | TP=4R -0.478R PF 0.31
+2nd half     n=  989   9.9/d  T1 50% T2 31% T3 18% T4 9% | TP=1R +0.006R PF 1.01 | TP=2R +0.013R PF 1.02 | TP=4R -0.283R PF 0.56
+--- golden rule OFF
+ALL          n= 3271  32.7/d  T1 48% T2 28% T3 14% T4 7% | TP=1R -0.040R PF 0.92 | TP=2R -0.093R PF 0.86 | TP=4R -0.397R PF 0.41
+1st half     n= 1624  16.2/d  T1 47% T2 26% T3 12% T4 5% | TP=1R -0.064R PF 0.88 | TP=2R -0.143R PF 0.78 | TP=4R -0.479R PF 0.31
+2nd half     n= 1647  16.5/d  T1 49% T2 29% T3 16% T4 8% | TP=1R -0.017R PF 0.97 | TP=2R -0.043R PF 0.93 | TP=4R -0.317R PF 0.52
+--- RANDOM entries, same stops (control)
+ALL          n=  633   6.3/d  T1 48% T2 31% T3 23% T4 15% | TP=1R -0.048R PF 0.91 | TP=2R -0.065R PF 0.90 | TP=4R -0.188R PF 0.76
+1st half     n=  310   3.1/d  T1 46% T2 27% T3 19% T4 12% | TP=1R -0.087R PF 0.84 | TP=2R -0.183R PF 0.75 | TP=4R -0.329R PF 0.60
+2nd half     n=  323   3.2/d  T1 50% T2 35% T3 27% T4 17% | TP=1R -0.011R PF 0.98 | TP=2R +0.048R PF 1.08 | TP=4R -0.054R PF 0.93
+--- same indicator on COIN-FLIP data
+ALL          n= 1936  19.4/d  T1 50% T2 29% T3 15% T4 6% | TP=1R +0.006R PF 1.01 | TP=2R -0.048R PF 0.92 | TP=4R -0.394R PF 0.39
+1st half     n=  960   9.6/d  T1 52% T2 31% T3 16% T4 7% | TP=1R +0.038R PF 1.08 | TP=2R +0.004R PF 1.01 | TP=4R -0.387R PF 0.40
+2nd half     n=  976   9.8/d  T1 49% T2 27% T3 14% T4 6% | TP=1R -0.026R PF 0.95 | TP=2R -0.099R PF 0.84 | TP=4R -0.401R PF 0.38
+

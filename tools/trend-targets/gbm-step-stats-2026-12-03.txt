@@ -1,0 +1,28 @@
+R_25
+    1m: lag-1 autocorr -0.002, annualised vol 25.0%, after 1 same: 50.0% (n=143948), after 3 same: 49.7% (n=36053), after 5 same: 49.2% (n=8832)
+    5m: lag-1 autocorr 0.014, annualised vol 25.1%, after 1 same: 50.6% (n=28796), after 3 same: 50.7% (n=7369), after 5 same: 48.9% (n=1913)
+   60m: lag-1 autocorr 0.011, annualised vol 25.2%, after 1 same: 49.8% (n=2399), after 3 same: 50.4% (n=593), after 5 same: 49.0% (n=151)
+1HZ25V
+    1m: lag-1 autocorr -0.004, annualised vol 25.0%, after 1 same: 49.9% (n=143991), after 3 same: 49.9% (n=35868), after 5 same: 49.9% (n=8994)
+    5m: lag-1 autocorr -0.000, annualised vol 25.0%, after 1 same: 50.2% (n=28799), after 3 same: 50.3% (n=7228), after 5 same: 49.5% (n=1831)
+   60m: lag-1 autocorr 0.003, annualised vol 24.6%, after 1 same: 48.5% (n=2399), after 3 same: 48.9% (n=550), after 5 same: 51.1% (n=131)
+stpRNG
+    1m: lag-1 autocorr -0.002, annualised vol 7.6%, after 1 same: 44.7% (n=129195), after 3 same: 44.7% (n=25797), after 5 same: 44.3% (n=5150)
+    5m: lag-1 autocorr 0.003, annualised vol 7.6%, after 1 same: 47.5% (n=27457), after 3 same: 47.1% (n=6216), after 5 same: 46.6% (n=1347)
+   60m: lag-1 autocorr 0.023, annualised vol 7.6%, after 1 same: 48.7% (n=2349), after 3 same: 49.0% (n=575), after 5 same: 47.5% (n=139)
+R_50
+    1m: lag-1 autocorr -0.003, annualised vol 49.9%, after 1 same: 49.8% (n=143898), after 3 same: 50.1% (n=35760), after 5 same: 49.1% (n=8955)
+    5m: lag-1 autocorr -0.005, annualised vol 49.9%, after 1 same: 49.8% (n=28794), after 3 same: 49.7% (n=7156), after 5 same: 48.8% (n=1761)
+   60m: lag-1 autocorr 0.012, annualised vol 49.5%, after 1 same: 50.2% (n=2399), after 3 same: 52.2% (n=613), after 5 same: 54.3% (n=164)
+R_75
+    1m: lag-1 autocorr 0.002, annualised vol 75.0%, after 1 same: 49.8% (n=143998), after 3 same: 50.0% (n=35784), after 5 same: 50.1% (n=8919)
+    5m: lag-1 autocorr 0.004, annualised vol 74.6%, after 1 same: 50.1% (n=28800), after 3 same: 49.6% (n=7201), after 5 same: 50.1% (n=1770)
+   60m: lag-1 autocorr -0.011, annualised vol 74.9%, after 1 same: 49.8% (n=2399), after 3 same: 44.4% (n=561), after 5 same: 38.7% (n=111)
+R_100
+    1m: lag-1 autocorr -0.003, annualised vol 100.1%, after 1 same: 49.8% (n=143310), after 3 same: 50.0% (n=35523), after 5 same: 50.0% (n=8932)
+    5m: lag-1 autocorr 0.010, annualised vol 100.1%, after 1 same: 50.4% (n=28743), after 3 same: 50.5% (n=7246), after 5 same: 51.4% (n=1848)
+   60m: lag-1 autocorr -0.048, annualised vol 103.5%, after 1 same: 48.2% (n=2399), after 3 same: 49.5% (n=562), after 5 same: 45.7% (n=140)
+1HZ75V
+    1m: lag-1 autocorr -0.007, annualised vol 74.9%, after 1 same: 49.9% (n=143883), after 3 same: 49.9% (n=35776), after 5 same: 50.6% (n=9012)
+    5m: lag-1 autocorr -0.001, annualised vol 74.5%, after 1 same: 49.6% (n=28788), after 3 same: 50.2% (n=7064), after 5 same: 50.1% (n=1783)
+   60m: lag-1 autocorr 0.020, annualised vol 73.7%, after 1 same: 50.2% (n=2399), after 3 same: 47.8% (n=603), after 5 same: 46.3% (n=136)

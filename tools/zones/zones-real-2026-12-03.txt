@@ -1,0 +1,28 @@
+Zones lab  days=100  markets=R_25,1HZ25V,stpRNG,R_50,R_75,R_100,1HZ75V  TP=0.3R  spread=0.02xATR15
+fair = what a memoryless market gives for the same distances; z beyond +-2 would be a real effect
+
+15m OB                         n= 1423  14.2/d | reverse 1 unit first  52.4% (fair 53.4%, z -0.8) | reversal: median 31 min to 1 unit, max run 1.11u | TP 0.3R win  76.4% (fair 76.9%, z -0.5) -0.025R/tr PF 0.90
+15m OB bias 3/3                n=  558   5.6/d | reverse 1 unit first  53.9% (fair 53.4%, z 0.2) | reversal: median 33 min to 1 unit, max run 1.18u | TP 0.3R win  77.6% (fair 76.9%, z 0.4) -0.010R/tr PF 0.96
+15m DS                         n=   55   0.6/d | reverse 1 unit first  43.6% (fair 45.8%, z -0.3) | reversal: median 24 min to 1 unit, max run 0.57u | TP 0.3R win  60.0% (fair 76.9%, z -3.0) -0.245R/tr PF 0.40
+15m DS bias 3/3                n=17
+15m LIQ                        n=15263 152.6/d | reverse 1 unit first  33.2% (fair 33.3%, z -0.4) | reversal: median 21 min to 1 unit, max run 0.48u | TP 0.3R win  73.3% (fair 76.9%, z -10.7) -0.088R/tr PF 0.68
+15m LIQ bias 3/3               n= 4941  49.4/d | reverse 1 unit first  32.9% (fair 33.3%, z -0.6) | reversal: median 21 min to 1 unit, max run 0.47u | TP 0.3R win  73.0% (fair 76.9%, z -6.6) -0.092R/tr PF 0.67
+60m OB                         n=  350   3.5/d | reverse 1 unit first  45.7% (fair 53.5%, z -2.9) | reversal: median 116 min to 1 unit, max run 0.86u | TP 0.3R win  69.4% (fair 76.9%, z -3.3) -0.106R/tr PF 0.65
+60m OB bias 3/3                n=  103   1.0/d | reverse 1 unit first  41.7% (fair 53.8%, z -2.5) | reversal: median 110 min to 1 unit, max run 0.77u | TP 0.3R win  68.0% (fair 76.9%, z -2.2) -0.126R/tr PF 0.61
+60m DS                         n=12
+60m DS bias 3/3                n=4
+60m LIQ                        n= 3812  38.1/d | reverse 1 unit first  33.3% (fair 33.3%, z 0.0) | reversal: median 86 min to 1 unit, max run 0.49u | TP 0.3R win  76.2% (fair 76.9%, z -1.0) -0.029R/tr PF 0.88
+60m LIQ bias 3/3               n=  848   8.5/d | reverse 1 unit first  33.4% (fair 33.3%, z 0.0) | reversal: median 90 min to 1 unit, max run 0.46u | TP 0.3R win  74.6% (fair 76.9%, z -1.6) -0.050R/tr PF 0.81
+ALL zones                      n=20915 209.2/d | reverse 1 unit first  34.8% (fair 35.1%, z -0.9) | reversal: median 26 min to 1 unit, max run 0.52u | TP 0.3R win  73.9% (fair 76.9%, z -10.2) -0.073R/tr PF 0.73
+ALL bias 3/3                   n= 6471  64.7/d | reverse 1 unit first  35.0% (fair 35.4%, z -0.8) | reversal: median 25 min to 1 unit, max run 0.51u | TP 0.3R win  73.5% (fair 76.9%, z -6.6) -0.081R/tr PF 0.71
+ALL bias 0/3 (against)         n= 8786  87.9/d | reverse 1 unit first  34.5% (fair 34.7%, z -0.4) | reversal: median 27 min to 1 unit, max run 0.52u | TP 0.3R win  74.1% (fair 76.9%, z -6.3) -0.071R/tr PF 0.73
+ALL first half                 n=10415 104.2/d | reverse 1 unit first  34.8% (fair 35.1%, z -0.7) | reversal: median 26 min to 1 unit, max run 0.52u | TP 0.3R win  74.1% (fair 76.9%, z -6.9) -0.070R/tr PF 0.74
+ALL second half                n=10500 105.0/d | reverse 1 unit first  34.7% (fair 35.0%, z -0.6) | reversal: median 26 min to 1 unit, max run 0.52u | TP 0.3R win  73.8% (fair 76.9%, z -7.6) -0.077R/tr PF 0.72
+
+R_25                           n= 3069  30.7/d | reverse 1 unit first  32.5% (fair 35.2%, z -3.2) | reversal: median 26 min to 1 unit, max run 0.48u | TP 0.3R win  72.4% (fair 76.9%, z -5.9) -0.093R/tr PF 0.67
+1HZ25V                         n= 2991  29.9/d | reverse 1 unit first  34.6% (fair 35.0%, z -0.5) | reversal: median 25 min to 1 unit, max run 0.53u | TP 0.3R win  74.0% (fair 76.9%, z -3.8) -0.072R/tr PF 0.73
+stpRNG                         n= 2798  28.0/d | reverse 1 unit first  35.8% (fair 35.0%, z 0.9) | reversal: median 26 min to 1 unit, max run 0.53u | TP 0.3R win  76.2% (fair 76.9%, z -1.0) -0.044R/tr PF 0.82
+R_50                           n= 3020  30.2/d | reverse 1 unit first  35.0% (fair 35.0%, z 0.0) | reversal: median 25 min to 1 unit, max run 0.54u | TP 0.3R win  74.4% (fair 76.9%, z -3.3) -0.067R/tr PF 0.75
+R_75                           n= 3034  30.3/d | reverse 1 unit first  36.6% (fair 35.1%, z 1.7) | reversal: median 27 min to 1 unit, max run 0.55u | TP 0.3R win  73.4% (fair 76.9%, z -4.6) -0.080R/tr PF 0.71
+R_100                          n= 2994  29.9/d | reverse 1 unit first  33.9% (fair 35.0%, z -1.2) | reversal: median 26 min to 1 unit, max run 0.48u | TP 0.3R win  73.4% (fair 76.9%, z -4.5) -0.080R/tr PF 0.71
+1HZ75V                         n= 3009  30.1/d | reverse 1 unit first  34.9% (fair 35.0%, z -0.1) | reversal: median 26 min to 1 unit, max run 0.54u | TP 0.3R win  73.9% (fair 76.9%, z -3.9) -0.074R/tr PF 0.73

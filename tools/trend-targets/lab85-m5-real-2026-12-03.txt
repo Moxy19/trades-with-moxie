@@ -1,0 +1,129 @@
+TF=300s days=100 markets=R_25,1HZ25V,stpRNG,R_50,R_75,R_100,1HZ75V spread=0.02xATR15
+
+=== TP 0.1R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  90.3%  -0.019R/tr  PF 0.81  | random dir: win 90.1% -0.021R | theory 90.9%
+BRK agree>=2/3                     n=12362 123.6/d  win  90.4%  -0.018R/tr  PF 0.82  | random dir: win 90.1% -0.021R | theory 90.9%
+BRK agree>=3/3                     n= 9643  96.4/d  win  90.3%  -0.020R/tr  PF 0.80  | random dir: win 90.0% -0.022R | theory 90.9%
+RE agree>=0/3                      n=10236 102.4/d  win  89.6%  -0.034R/tr  PF 0.68  | random dir: win 89.7% -0.033R | theory 90.9%
+RE agree>=2/3                      n= 6396  64.0/d  win  89.8%  -0.032R/tr  PF 0.69  | random dir: win 89.9% -0.031R | theory 90.9%
+RE agree>=3/3                      n= 5030  50.3/d  win  89.9%  -0.031R/tr  PF 0.70  | random dir: win 89.8% -0.032R | theory 90.9%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  89.3%  -0.033R/tr  PF 0.70  | random dir: win 89.8% -0.027R | theory 90.9%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  89.3%  -0.033R/tr  PF 0.70  | random dir: win 89.9% -0.027R | theory 90.9%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  89.4%  -0.032R/tr  PF 0.70  | random dir: win 90.1% -0.024R | theory 90.9%
+ALL agree>=0/3                     n=36579 365.8/d  win  90.0%  -0.025R/tr  PF 0.76  | random dir: win 90.0% -0.025R | theory 90.9%
+ALL agree>=2/3                     n=22402 224.0/d  win  90.1%  -0.024R/tr  PF 0.76  | random dir: win 90.0% -0.025R | theory 90.9%
+ALL agree>=3/3                     n=17449 174.5/d  win  90.0%  -0.025R/tr  PF 0.75  | random dir: win 90.0% -0.025R | theory 90.9%
+ALL 3/3 first half                 n= 7702  77.0/d  win  89.9%  -0.026R/tr  PF 0.74  | random dir: win 90.3% -0.022R | theory 90.9%
+ALL 3/3 second half                n= 9747  97.5/d  win  90.1%  -0.024R/tr  PF 0.76  | random dir: win 89.8% -0.028R | theory 90.9%
+
+=== TP 0.15R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  86.4%  -0.019R/tr  PF 0.86  | random dir: win 86.2% -0.021R | theory 87.0%
+BRK agree>=2/3                     n=12362 123.6/d  win  86.3%  -0.019R/tr  PF 0.86  | random dir: win 86.3% -0.020R | theory 87.0%
+BRK agree>=3/3                     n= 9643  96.4/d  win  86.1%  -0.022R/tr  PF 0.84  | random dir: win 86.1% -0.022R | theory 87.0%
+RE agree>=0/3                      n=10236 102.4/d  win  85.7%  -0.034R/tr  PF 0.77  | random dir: win 85.9% -0.032R | theory 87.0%
+RE agree>=2/3                      n= 6396  64.0/d  win  86.2%  -0.029R/tr  PF 0.79  | random dir: win 86.1% -0.030R | theory 87.0%
+RE agree>=3/3                      n= 5030  50.3/d  win  86.4%  -0.027R/tr  PF 0.81  | random dir: win 86.0% -0.031R | theory 87.0%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  85.4%  -0.033R/tr  PF 0.78  | random dir: win 85.8% -0.028R | theory 87.0%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  85.3%  -0.034R/tr  PF 0.77  | random dir: win 85.9% -0.028R | theory 87.0%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  85.5%  -0.033R/tr  PF 0.78  | random dir: win 86.3% -0.023R | theory 87.0%
+ALL agree>=0/3                     n=36579 365.8/d  win  86.1%  -0.025R/tr  PF 0.82  | random dir: win 86.1% -0.025R | theory 87.0%
+ALL agree>=2/3                     n=22402 224.0/d  win  86.1%  -0.025R/tr  PF 0.83  | random dir: win 86.2% -0.024R | theory 87.0%
+ALL agree>=3/3                     n=17449 174.5/d  win  86.1%  -0.025R/tr  PF 0.82  | random dir: win 86.1% -0.025R | theory 87.0%
+ALL 3/3 first half                 n= 7702  77.0/d  win  85.8%  -0.029R/tr  PF 0.80  | random dir: win 86.2% -0.023R | theory 87.0%
+ALL 3/3 second half                n= 9747  97.5/d  win  86.3%  -0.023R/tr  PF 0.84  | random dir: win 86.0% -0.026R | theory 87.0%
+
+=== TP 0.2R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  82.5%  -0.022R/tr  PF 0.88  | random dir: win 82.4% -0.023R | theory 83.3%
+BRK agree>=2/3                     n=12362 123.6/d  win  82.5%  -0.023R/tr  PF 0.87  | random dir: win 82.6% -0.022R | theory 83.3%
+BRK agree>=3/3                     n= 9643  96.4/d  win  82.4%  -0.024R/tr  PF 0.87  | random dir: win 82.4% -0.024R | theory 83.3%
+RE agree>=0/3                      n=10236 102.4/d  win  82.3%  -0.032R/tr  PF 0.82  | random dir: win 82.6% -0.029R | theory 83.3%
+RE agree>=2/3                      n= 6396  64.0/d  win  82.7%  -0.028R/tr  PF 0.84  | random dir: win 82.6% -0.029R | theory 83.3%
+RE agree>=3/3                      n= 5030  50.3/d  win  82.9%  -0.025R/tr  PF 0.86  | random dir: win 82.5% -0.030R | theory 83.3%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  81.9%  -0.033R/tr  PF 0.82  | random dir: win 82.1% -0.030R | theory 83.3%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  81.6%  -0.036R/tr  PF 0.81  | random dir: win 82.0% -0.032R | theory 83.3%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  81.7%  -0.035R/tr  PF 0.81  | random dir: win 82.3% -0.028R | theory 83.3%
+ALL agree>=0/3                     n=36579 365.8/d  win  82.4%  -0.026R/tr  PF 0.85  | random dir: win 82.4% -0.026R | theory 83.3%
+ALL agree>=2/3                     n=22402 224.0/d  win  82.4%  -0.026R/tr  PF 0.85  | random dir: win 82.5% -0.025R | theory 83.3%
+ALL agree>=3/3                     n=17449 174.5/d  win  82.4%  -0.026R/tr  PF 0.85  | random dir: win 82.4% -0.026R | theory 83.3%
+ALL 3/3 first half                 n= 7702  77.0/d  win  82.0%  -0.031R/tr  PF 0.83  | random dir: win 82.6% -0.024R | theory 83.3%
+ALL 3/3 second half                n= 9747  97.5/d  win  82.8%  -0.022R/tr  PF 0.88  | random dir: win 82.3% -0.028R | theory 83.3%
+
+=== TP 0.25R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  79.4%  -0.020R/tr  PF 0.91  | random dir: win 79.3% -0.021R | theory 80.0%
+BRK agree>=2/3                     n=12362 123.6/d  win  79.5%  -0.019R/tr  PF 0.91  | random dir: win 79.7% -0.016R | theory 80.0%
+BRK agree>=3/3                     n= 9643  96.4/d  win  79.4%  -0.020R/tr  PF 0.90  | random dir: win 79.5% -0.018R | theory 80.0%
+RE agree>=0/3                      n=10236 102.4/d  win  79.0%  -0.033R/tr  PF 0.85  | random dir: win 79.3% -0.029R | theory 80.0%
+RE agree>=2/3                      n= 6396  64.0/d  win  79.3%  -0.029R/tr  PF 0.86  | random dir: win 79.2% -0.030R | theory 80.0%
+RE agree>=3/3                      n= 5030  50.3/d  win  79.4%  -0.028R/tr  PF 0.87  | random dir: win 78.9% -0.033R | theory 80.0%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  78.1%  -0.039R/tr  PF 0.83  | random dir: win 78.7% -0.032R | theory 80.0%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  77.9%  -0.042R/tr  PF 0.81  | random dir: win 78.6% -0.033R | theory 80.0%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  77.6%  -0.046R/tr  PF 0.80  | random dir: win 78.8% -0.031R | theory 80.0%
+ALL agree>=0/3                     n=36579 365.8/d  win  79.1%  -0.026R/tr  PF 0.88  | random dir: win 79.2% -0.025R | theory 80.0%
+ALL agree>=2/3                     n=22402 224.0/d  win  79.1%  -0.026R/tr  PF 0.88  | random dir: win 79.4% -0.023R | theory 80.0%
+ALL agree>=3/3                     n=17449 174.5/d  win  79.1%  -0.026R/tr  PF 0.88  | random dir: win 79.3% -0.025R | theory 80.0%
+ALL 3/3 first half                 n= 7702  77.0/d  win  78.4%  -0.035R/tr  PF 0.84  | random dir: win 79.3% -0.023R | theory 80.0%
+ALL 3/3 second half                n= 9747  97.5/d  win  79.7%  -0.019R/tr  PF 0.91  | random dir: win 79.2% -0.025R | theory 80.0%
+
+=== TP 0.3R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  76.3%  -0.020R/tr  PF 0.92  | random dir: win 76.1% -0.023R | theory 76.9%
+BRK agree>=2/3                     n=12362 123.6/d  win  76.5%  -0.019R/tr  PF 0.92  | random dir: win 76.7% -0.016R | theory 76.9%
+BRK agree>=3/3                     n= 9643  96.4/d  win  76.4%  -0.020R/tr  PF 0.92  | random dir: win 76.6% -0.017R | theory 76.9%
+RE agree>=0/3                      n=10236 102.4/d  win  75.8%  -0.035R/tr  PF 0.86  | random dir: win 76.0% -0.032R | theory 76.9%
+RE agree>=2/3                      n= 6396  64.0/d  win  76.1%  -0.031R/tr  PF 0.87  | random dir: win 75.9% -0.033R | theory 76.9%
+RE agree>=3/3                      n= 5030  50.3/d  win  75.9%  -0.033R/tr  PF 0.87  | random dir: win 75.6% -0.038R | theory 76.9%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  75.1%  -0.039R/tr  PF 0.84  | random dir: win 75.6% -0.033R | theory 76.9%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  74.9%  -0.042R/tr  PF 0.84  | random dir: win 75.5% -0.034R | theory 76.9%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  74.6%  -0.046R/tr  PF 0.82  | random dir: win 75.7% -0.032R | theory 76.9%
+ALL agree>=0/3                     n=36579 365.8/d  win  76.0%  -0.026R/tr  PF 0.89  | random dir: win 76.0% -0.027R | theory 76.9%
+ALL agree>=2/3                     n=22402 224.0/d  win  76.1%  -0.026R/tr  PF 0.89  | random dir: win 76.3% -0.024R | theory 76.9%
+ALL agree>=3/3                     n=17449 174.5/d  win  76.0%  -0.028R/tr  PF 0.89  | random dir: win 76.1% -0.025R | theory 76.9%
+ALL 3/3 first half                 n= 7702  77.0/d  win  75.2%  -0.037R/tr  PF 0.85  | random dir: win 76.0% -0.027R | theory 76.9%
+ALL 3/3 second half                n= 9747  97.5/d  win  76.6%  -0.020R/tr  PF 0.91  | random dir: win 76.2% -0.024R | theory 76.9%
+
+=== TP 0.4R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  71.0%  -0.018R/tr  PF 0.94  | random dir: win 70.7% -0.023R | theory 71.4%
+BRK agree>=2/3                     n=12362 123.6/d  win  71.0%  -0.018R/tr  PF 0.94  | random dir: win 71.3% -0.014R | theory 71.4%
+BRK agree>=3/3                     n= 9643  96.4/d  win  71.0%  -0.018R/tr  PF 0.94  | random dir: win 71.2% -0.016R | theory 71.4%
+RE agree>=0/3                      n=10236 102.4/d  win  70.1%  -0.039R/tr  PF 0.87  | random dir: win 70.6% -0.031R | theory 71.4%
+RE agree>=2/3                      n= 6396  64.0/d  win  70.7%  -0.030R/tr  PF 0.90  | random dir: win 70.7% -0.030R | theory 71.4%
+RE agree>=3/3                      n= 5030  50.3/d  win  70.5%  -0.033R/tr  PF 0.89  | random dir: win 70.3% -0.035R | theory 71.4%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  69.5%  -0.042R/tr  PF 0.86  | random dir: win 70.3% -0.032R | theory 71.4%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  69.3%  -0.045R/tr  PF 0.86  | random dir: win 70.2% -0.033R | theory 71.4%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  69.4%  -0.044R/tr  PF 0.86  | random dir: win 71.0% -0.022R | theory 71.4%
+ALL agree>=0/3                     n=36579 365.8/d  win  70.6%  -0.027R/tr  PF 0.91  | random dir: win 70.6% -0.026R | theory 71.4%
+ALL agree>=2/3                     n=22402 224.0/d  win  70.6%  -0.026R/tr  PF 0.91  | random dir: win 70.9% -0.022R | theory 71.4%
+ALL agree>=3/3                     n=17449 174.5/d  win  70.6%  -0.026R/tr  PF 0.91  | random dir: win 70.9% -0.022R | theory 71.4%
+ALL 3/3 first half                 n= 7702  77.0/d  win  69.5%  -0.041R/tr  PF 0.87  | random dir: win 70.8% -0.024R | theory 71.4%
+ALL 3/3 second half                n= 9747  97.5/d  win  71.5%  -0.014R/tr  PF 0.95  | random dir: win 71.0% -0.021R | theory 71.4%
+
+=== TP 0.5R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  66.2%  -0.020R/tr  PF 0.94  | random dir: win 66.0% -0.023R | theory 66.7%
+BRK agree>=2/3                     n=12362 123.6/d  win  66.2%  -0.019R/tr  PF 0.94  | random dir: win 66.6% -0.014R | theory 66.7%
+BRK agree>=3/3                     n= 9643  96.4/d  win  66.2%  -0.019R/tr  PF 0.94  | random dir: win 66.5% -0.015R | theory 66.7%
+RE agree>=0/3                      n=10236 102.4/d  win  65.4%  -0.038R/tr  PF 0.89  | random dir: win 66.3% -0.026R | theory 66.7%
+RE agree>=2/3                      n= 6396  64.0/d  win  65.9%  -0.031R/tr  PF 0.91  | random dir: win 66.2% -0.027R | theory 66.7%
+RE agree>=3/3                      n= 5030  50.3/d  win  65.7%  -0.034R/tr  PF 0.90  | random dir: win 65.7% -0.034R | theory 66.7%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  65.3%  -0.036R/tr  PF 0.90  | random dir: win 65.8% -0.028R | theory 66.7%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  64.9%  -0.042R/tr  PF 0.88  | random dir: win 65.8% -0.028R | theory 66.7%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  64.8%  -0.044R/tr  PF 0.88  | random dir: win 66.6% -0.017R | theory 66.7%
+ALL agree>=0/3                     n=36579 365.8/d  win  65.9%  -0.027R/tr  PF 0.92  | random dir: win 66.0% -0.024R | theory 66.7%
+ALL agree>=2/3                     n=22402 224.0/d  win  65.9%  -0.026R/tr  PF 0.92  | random dir: win 66.3% -0.020R | theory 66.7%
+ALL agree>=3/3                     n=17449 174.5/d  win  65.9%  -0.027R/tr  PF 0.92  | random dir: win 66.3% -0.021R | theory 66.7%
+ALL 3/3 first half                 n= 7702  77.0/d  win  64.4%  -0.049R/tr  PF 0.87  | random dir: win 65.9% -0.026R | theory 66.7%
+ALL 3/3 second half                n= 9747  97.5/d  win  67.0%  -0.010R/tr  PF 0.97  | random dir: win 66.6% -0.017R | theory 66.7%
+
+=== TP 1R (stop -1R)
+BRK agree>=0/3                     n=21832 218.3/d  win  49.9%  -0.014R/tr  PF 0.97  | random dir: win 49.6% -0.019R | theory 50.0%
+BRK agree>=2/3                     n=12362 123.6/d  win  49.8%  -0.016R/tr  PF 0.97  | random dir: win 50.1% -0.009R | theory 50.0%
+BRK agree>=3/3                     n= 9643  96.4/d  win  49.7%  -0.017R/tr  PF 0.97  | random dir: win 50.0% -0.012R | theory 50.0%
+RE agree>=0/3                      n=10236 102.4/d  win  48.1%  -0.058R/tr  PF 0.89  | random dir: win 49.8% -0.025R | theory 50.0%
+RE agree>=2/3                      n= 6396  64.0/d  win  47.9%  -0.061R/tr  PF 0.88  | random dir: win 49.8% -0.024R | theory 50.0%
+RE agree>=3/3                      n= 5030  50.3/d  win  48.0%  -0.059R/tr  PF 0.89  | random dir: win 49.3% -0.033R | theory 50.0%
+FRAC agree>=0/3                    n= 4511  45.1/d  win  49.3%  -0.028R/tr  PF 0.95  | random dir: win 49.9% -0.017R | theory 50.0%
+FRAC agree>=2/3                    n= 3644  36.4/d  win  48.5%  -0.045R/tr  PF 0.91  | random dir: win 49.9% -0.017R | theory 50.0%
+FRAC agree>=3/3                    n= 2776  27.8/d  win  48.1%  -0.053R/tr  PF 0.90  | random dir: win 50.4% -0.007R | theory 50.0%
+ALL agree>=0/3                     n=36579 365.8/d  win  49.3%  -0.028R/tr  PF 0.95  | random dir: win 49.7% -0.020R | theory 50.0%
+ALL agree>=2/3                     n=22402 224.0/d  win  49.0%  -0.034R/tr  PF 0.93  | random dir: win 50.0% -0.015R | theory 50.0%
+ALL agree>=3/3                     n=17449 174.5/d  win  49.0%  -0.035R/tr  PF 0.93  | random dir: win 49.9% -0.017R | theory 50.0%
+ALL 3/3 first half                 n= 7702  77.0/d  win  47.3%  -0.069R/tr  PF 0.87  | random dir: win 50.1% -0.013R | theory 50.0%
+ALL 3/3 second half                n= 9747  97.5/d  win  50.3%  -0.008R/tr  PF 0.98  | random dir: win 49.7% -0.021R | theory 50.0%
