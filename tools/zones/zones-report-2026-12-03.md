@@ -50,3 +50,17 @@ Same rules, zones built on 1m/2m/5m candles; a sweep = a candle wicks past a fre
 | 5m liquidity touch | 453 | 32.6% (33.3%) | 68.6% | 0.46 | 71.5-71.9% |
 
 Lower timeframes are worse, not better: the reaction rate is still the coin-flip rate, and the spread is a bigger share of a small stop. (Wins sit under 76.9% on coin-flip data too because a 1m candle can hit the stop before a target can count; the fair comparison is real vs coin-flip, and real is never ahead.) 1H/2H/4H bias 3/3 changes nothing.
+
+## Boom/Crash (45 days, 8 markets, `zones-boomcrash-*.txt`)
+
+Control here = same direction and same stop size at a random moment (the 1/(1+TP) formula doesn't hold on Boom/Crash because of the drift and spikes). Spike stops are counted at -1R, which flatters every result.
+
+| TP1 0.3R | Trades/day | Zone win | Random-moment win |
+|---|---|---|---|
+| 15m order block | 30.6 | 61.4% | 62.7% |
+| 1H order block | 5.8 | 68.1% | 71.2% |
+| 15m sweep | 57.6 | 72.0% | 70.7% |
+| 1H sweep | 17.1 | 74.4% | 74.1% |
+| 5m order block | 128.9 | 43.0% | 46.1% |
+
+Crash 600 by direction (15m/1H zones): sell at supply zones 54.4% vs random sell 54.5%; buy at demand 63.1% vs random buy 80.9%. Selling Crash at a zone wins no more often than selling Crash at any moment.
