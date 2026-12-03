@@ -1,0 +1,143 @@
+//@version=6
+// TradesbySci Trend Targets, 3 Dec 2026. Educational, not financial advice.
+// Our own rebuild of the behaviour in moxy's screen recording (no third-party code or branding):
+//   - EMA ribbon: fast (cream), mid (mint up / coral down, thick), slow (sand), shaded cloud between mid and slow
+//   - dashed range lines: coral = highest high, mint = lowest low of the last N candles
+//   - BUY / SELL arrow when price closes out of the range with the ribbon stacked the same way
+//   - golden rule: no signal against the higher timeframe (EMA 50 on the HTF, last closed candle)
+//   - trade map drawn from the signal: LONG/SHORT entry, SL -1R, T1 1R ... T4 4R, a tick when each is hit
+//   - alerts on signals, on every target and on the stop
+// 100-day backtest (3 Dec 2026): T1 (1R) is hit about 50% of the time on Vol/Step, the same as random entries
+// and coin-flip data, so treat the arrows as a guide, not an edge.
+indicator("TradesbySci Trend Targets", shorttitle = "TbS Targets", overlay = true, max_lines_count = 100, max_labels_count = 200)
+
+// ---------- inputs ----------
+fastLen  = input.int(9,  "Fast EMA",  minval = 1, group = "Ribbon")
+midLen   = input.int(21, "Mid EMA",   minval = 1, group = "Ribbon")
+slowLen  = input.int(50, "Slow EMA",  minval = 1, group = "Ribbon")
+showFill = input.bool(true, "Shade the cloud", group = "Ribbon")
+
+lookN    = input.int(20, "Range length (candles)", minval = 2, group = "Signal")
+useHTF   = input.bool(true, "Golden rule: follow the higher timeframe", group = "Signal")
+htfIn    = input.timeframe("15", "Higher timeframe", group = "Signal")
+htfLen   = input.int(50, "Higher-TF EMA", minval = 1, group = "Signal")
+gapBars  = input.int(5, "Min candles between signals", minval = 0, group = "Signal")
+
+swingN   = input.int(10, "Stop: swing low/high of last N candles", minval = 2, group = "Stop & targets")
+atrLen   = input.int(14, "ATR length", minval = 1, group = "Stop & targets")
+minAtr   = input.float(0.5, "Min stop (x ATR)", step = 0.1, group = "Stop & targets")
+maxAtr   = input.float(3.0, "Max stop (x ATR)", step = 0.1, group = "Stop & targets")
+nTargets = input.int(4, "Targets", minval = 1, maxval = 4, group = "Stop & targets")
+lineLen  = input.int(8, "Lines reach past price (candles)", minval = 1, group = "Stop & targets")
+
+// TradesbySci palette
+cCream = #F5EFE3
+cNavy  = #1B2A4A
+cCoral = #FF6F61
+cMint  = #3DDC97
+cLav   = #B8A9E8
+cSand  = #D9C29C
+
+// ---------- ribbon ----------
+eF = ta.ema(close, fastLen)
+eM = ta.ema(close, midLen)
+eS = ta.ema(close, slowLen)
+bull = eF > eM and eM > eS
+bear = eF < eM and eM < eS
+pF = plot(eF, "Fast EMA", color = cCream, linewidth = 1)
+pM = plot(eM, "Mid EMA", color = eM >= eS ? cMint : cCoral, linewidth = 3)
+pS = plot(eS, "Slow EMA", color = cSand, linewidth = 1)
+fill(pM, pS, color = showFill ? (eM >= eS ? color.new(cMint, 80) : color.new(cCoral, 80)) : na, title = "Cloud")
+
+// ---------- range ----------
+hh = ta.highest(high, lookN)[1]
+ll = ta.lowest(low, lookN)[1]
+var line rHi = na
+var line rLo = na
+if barstate.islast
+    line.delete(rHi)
+    line.delete(rLo)
+    rHi := line.new(bar_index - lookN, hh, bar_index + lineLen, hh, color = cCoral, style = line.style_dashed, width = 1)
+    rLo := line.new(bar_index - lookN, ll, bar_index + lineLen, ll, color = cMint, style = line.style_dashed, width = 1)
+
+// ---------- golden rule (no repaint: last CLOSED higher-TF candle) ----------
+htfClose = request.security(syminfo.tickerid, htfIn, close[1], lookahead = barmerge.lookahead_on)
+htfEma   = request.security(syminfo.tickerid, htfIn, ta.ema(close, htfLen)[1], lookahead = barmerge.lookahead_on)
+htfUp    = not useHTF or htfClose > htfEma
+htfDn    = not useHTF or htfClose < htfEma
+
+// ---------- signals ----------
+var int lastSig = -100000
+var int dir = 0          // open trade direction, 0 = none
+rawBuy  = bull and close > hh and close[1] <= hh and htfUp
+rawSell = bear and close < ll and close[1] >= ll and htfDn
+okGap   = bar_index - lastSig > gapBars
+buySig  = barstate.isconfirmed and rawBuy and okGap
+sellSig = barstate.isconfirmed and rawSell and okGap
+
+plotshape(buySig,  "BUY",  shape.labelup,   location.belowbar, cMint,  text = "BUY",  textcolor = cNavy, size = size.small)
+plotshape(sellSig, "SELL", shape.labeldown, location.abovebar, cCoral, text = "SELL", textcolor = cNavy, size = size.small)
+
+// ---------- trade map ----------
+var array<line>  lns  = array.new<line>()
+var array<label> lbs  = array.new<label>()
+var array<float> lvl  = array.new<float>()
+var array<bool>  hit  = array.new<bool>()
+var float entry = na
+var float risk  = na
+var int   x0    = na
+
+clearMap() =>
+    for l in lns
+        line.delete(l)
+    for b in lbs
+        label.delete(b)
+    array.clear(lns)
+    array.clear(lbs)
+    array.clear(lvl)
+    array.clear(hit)
+
+lvlText(int k, int d) =>
+    k == 0 ? (d > 0 ? "LONG" : "SHORT") : k == 1 ? "SL -1R" : "T" + str.tostring(k - 1) + "  " + str.tostring(k - 1) + "R"
+
+atrV = ta.atr(atrLen)
+swLo = ta.lowest(low, swingN)
+swHi = ta.highest(high, swingN)
+if buySig or sellSig
+    d = buySig ? 1 : -1
+    sw = d > 0 ? swLo : swHi
+    r = math.min(math.max(d > 0 ? close - sw : sw - close, minAtr * atrV), maxAtr * atrV)
+    clearMap()
+    dir := d
+    entry := close
+    risk := r
+    x0 := bar_index
+    lastSig := bar_index
+    for k = 0 to nTargets + 1
+        p = k == 0 ? close : k == 1 ? close - d * r : close + d * (k - 1) * r
+        col = k == 0 ? cCream : k == 1 ? cCoral : cLav
+        sty = k == 0 ? line.style_dotted : line.style_solid
+        array.push(lvl, p)
+        array.push(hit, false)
+        array.push(lns, line.new(x0, p, bar_index + lineLen, p, color = col, style = sty, width = k == 1 ? 2 : 1))
+        array.push(lbs, label.new(bar_index + lineLen, p, lvlText(k, d), style = label.style_label_left, color = color.new(cNavy, 100), textcolor = k == 1 ? cCoral : k == 0 ? (d > 0 ? cMint : cCoral) : cCream, size = size.small))
+    alert((d > 0 ? "BUY " : "SELL ") + syminfo.ticker + " " + timeframe.period + " @ " + str.tostring(close, format.mintick) + "  SL " + str.tostring(close - d * r, format.mintick) + "  T1 " + str.tostring(close + d * r, format.mintick) + "  (educational, not financial advice)", alert.freq_once_per_bar_close)
+else if dir != 0 and array.size(lvl) > 0
+    // keep the map pinned just past price, tick off what got hit
+    for k = 0 to array.size(lns) - 1
+        line.set_x2(array.get(lns, k), bar_index + lineLen)
+        label.set_x(array.get(lbs, k), bar_index + lineLen)
+    slHit = dir > 0 ? low <= array.get(lvl, 1) : high >= array.get(lvl, 1)
+    for k = 2 to array.size(lvl) - 1
+        if not array.get(hit, k) and not slHit and (dir > 0 ? high >= array.get(lvl, k) : low <= array.get(lvl, k))
+            array.set(hit, k, true)
+            label.set_text(array.get(lbs, k), lvlText(k, dir) + " ✓")
+            alert("T" + str.tostring(k - 1) + " hit " + syminfo.ticker + " " + timeframe.period, alert.freq_once_per_bar)
+    if slHit
+        label.set_text(array.get(lbs, 1), "SL -1R ✗")
+        alert("SL hit " + syminfo.ticker + " " + timeframe.period, alert.freq_once_per_bar)
+    if slHit or array.get(hit, array.size(lvl) - 1)
+        dir := 0  // trade finished: the map stays where it ended
+
+alertcondition(buySig,  "TbS BUY",  "TradesbySci Trend Targets BUY on {{ticker}} {{interval}} @ {{close}}")
+alertcondition(sellSig, "TbS SELL", "TradesbySci Trend Targets SELL on {{ticker}} {{interval}} @ {{close}}")
