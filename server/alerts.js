@@ -9,6 +9,8 @@
  *      LOG_DIR (optional): keeps every version's full signal record in LOG_DIR/<version>.json. Open trades are
  *      loaded back at the next start and followed to the end, so the record is continuous across runs
  *      (the workflow stores LOG_DIR on the 'live-log' branch).
+ *      IRL (optional, default on): '0' turns off the IRL->ERL forward test (irl/irl-engine.js, Vol 25 (1s) + Step 100),
+ *      whose record goes to LOG_DIR/IRL.json and is shown on the public page /irl/.
  */
 'use strict';
 const path = require('path');
@@ -47,18 +49,20 @@ const LOG_DIR = (process.env.LOG_DIR || '').trim();
 const logged = []; // [{ v, engine }]
 const slug = (v) => v.label.replace(/[^A-Za-z0-9.]+/g, '_');
 function loadLog(v, engine) {
-  if (!LOG_DIR) return;
+  if (!LOG_DIR) return null;
   try {
     const j = JSON.parse(fs.readFileSync(path.join(LOG_DIR, slug(v) + '.json'), 'utf8'));
     engine.restoreSignals(j.signals || []);
+    if (j.meta && engine.restoreMeta) engine.restoreMeta(j.meta);
     console.log(v.label, `restored ${(j.signals || []).length} logged signals (${engine.openSignals().length} still open)`);
-  } catch (e) { console.log(v.label, 'no earlier log:', e.code || e.message); }
+    return j;
+  } catch (e) { console.log(v.label, 'no earlier log:', e.code || e.message); return null; }
 }
 function saveLogs() {
   if (!LOG_DIR) return;
   try { fs.mkdirSync(LOG_DIR, { recursive: true }); } catch (e) {}
   for (const { v, engine } of logged) {
-    try { fs.writeFileSync(path.join(LOG_DIR, slug(v) + '.json'), JSON.stringify({ version: v.label, savedAt: new Date().toISOString(), signals: engine.signals })); }
+    try { fs.writeFileSync(path.join(LOG_DIR, slug(v) + '.json'), JSON.stringify(Object.assign({ version: v.label, savedAt: new Date().toISOString() }, engine.meta ? { meta: engine.meta() } : {}, { signals: engine.signals }))); }
     catch (e) { console.log(v.label, 'log save failed:', e.message); }
   }
 }
@@ -121,8 +125,57 @@ async function main() {
     }).catch((e) => console.log(v.label, 'start failed:', e.message));
     await new Promise((r) => setTimeout(r, 5000)); // stagger the versions so the feed is not hammered
   }
+  if (process.env.IRL !== '0') await startIrl().catch((e) => console.log('IRL start failed:', e.message)); // never stops the other versions
   if (RUN_MIN > 0) setTimeout(() => { saveLogs(); console.log(`stopping after ${RUN_MIN} min, ${sent} alerts sent`); process.exit(0); }, RUN_MIN * 60000);
   setInterval(saveLogs, 10 * 60000);
   setInterval(() => console.log(new Date().toISOString(), `alive, ${sent} alerts sent, up ${Math.round((Date.now() - started) / 60000)} min`), 30 * 60000);
 }
+// IRL -> ERL forward test (frozen rules, Vol 25 (1s) + Step 100). Every setup is a LIMIT order; the log keeps
+// every setup, fill, TP1 and close so the public page can compare the live TP1 rate with chance (1/(1+0.4) = 71%).
+async function startIrl() {
+  const I = require(path.join(root, 'irl/irl-engine.js'));
+  const M = require(path.join(root, 'pro/moxie-engine.js')); // only for its Deriv feed and number format
+  const v = { label: 'IRL', name: 'TradesbySci IRL>ERL (forward test)' };
+  const sast = (t) => new Date((t + 7200) * 1000).toISOString().slice(11, 16) + ' SAST';
+  const alertSetup = (s) => {
+    s.alerted = true;
+    const f = (x) => M.fmt(x, s.dec);
+    const title = `[IRL] LIMIT ${s.dir} ${s.name}` + (s.late ? ' (found late)' : '');
+    const body = `Version: ${v.name}\nLIMIT ${s.dir} at ${f(s.entry)}  SL ${f(s.sl)}  TP1 ${f(s.tp1)} (0.4R)  Target ${f(s.tgt)}` +
+      `\nPlace the limit now; it is cancelled at ${sast(s.expiresAt)} or if price reaches ${f(s.tgt)} first.` +
+      (s.late ? '\nFound after a runner restart: check price is still on the right side of the entry before placing it.' : '') +
+      `\nPlan: 3 equal positions. At TP1: stops 1-2 to TP1, stop 3 halfway. From +0.6R trail all 0.3R behind.\nForward test, educational, not financial advice.` +
+      '\n' + robotLine(v, Object.assign({}, s, { grade: 'IRL', createdAt: s.t, tp2: null }));
+    console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
+    push(title, body, s.dir === 'BUY' ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
+  };
+  const engine = new I.IrlEngine({
+    onSignal(s) {
+      if (s.late) { console.log('IRL setup found in the replay', s.id, s.dir); return; } // alerted after the replay, only if still waiting to fill
+      alertSetup(s);
+    },
+    onUpdate(s, before, live) {
+      if (!live) return; // replays after a restart update the log quietly
+      const f = (x) => M.fmt(x, s.dec);
+      let title = null, body = '';
+      if (before === 'PENDING' && s.status === 'OPEN') { title = `[IRL] FILLED ${s.dir} ${s.name}`; body = `Limit filled at ${f(s.entry)}. SL ${f(s.sl)}  TP1 ${f(s.tp1)}`; }
+      else if (s.status === 'CANCELLED') { title = `[IRL] CANCEL ${s.dir} ${s.name}`; body = `Remove the limit at ${f(s.entry)}: ${s.reason}.`; }
+      else if (s.status === 'CLOSED') { title = `[IRL] CLOSED ${s.dir} ${s.name} ${s.R >= 0 ? '+' : ''}${s.R.toFixed(2)}R`; body = `${s.tp1Hit ? 'TP1 hit (win). ' : 'TP1 not hit (loss). '}${s.reason}.`; }
+      else if (s.tp1Hit) { title = `[IRL] TP1 ${s.dir} ${s.name}`; body = `TP1 ${f(s.tp1)} reached: move stops 1-2 to ${f(s.tp1)}, stop 3 halfway.`; }
+      if (!title) return;
+      console.log(new Date().toISOString(), title);
+      push(title, body + '\nForward test, educational, not financial advice.', s.status === 'CLOSED' ? (s.tp1Hit ? 'white_check_mark' : 'x') : 'bell');
+    },
+  });
+  const j = loadLog(v, engine);
+  if (!j || !j.meta) engine.createFrom = Math.floor(Date.now() / 1000) - 900; // first start: no back-filled setups
+  logged.push({ v, engine });
+  const feed = new M.DerivFeed({ onStatus: (st) => console.log('IRL feed:', st) });
+  try { await feed.connect(); } catch (e) { console.log('IRL connect failed, will retry:', e.message); }
+  I.startLive(engine, feed, { log: (m) => console.log('IRL', m) }).then(() => {
+    for (const s of engine.signals) if (s.late && s.status === 'PENDING' && !s.alerted) alertSetup(s);
+    console.log('IRL scanning', I.MARKETS.length, 'markets'); saveLogs();
+  }).catch((e) => console.log('IRL failed:', e.message));
+}
+
 main().catch((e) => { console.error(e); process.exit(1); });
