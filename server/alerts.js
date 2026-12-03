@@ -92,7 +92,9 @@ async function main() {
         if (!ALL && (sig.market || 'synthetic') !== 'synthetic') return;
         const d = sig.dec, f = (x) => M.fmt(x, d);
         const title = `[${v.label}] ${sig.dir} ${sig.name} ${sig.grade}`;
+        const chase = sig.entry + (sig.tp1 - sig.entry) / 2; // past halfway to TP1 the edge is gone (lab: entering 1 min late = break-even)
         const body = `Version: ${v.name || 'TradesbySci ' + v.label}\nEntry ${f(sig.entry)}  SL ${f(sig.sl)}  TP1 ${f(sig.tp1)}${sig.tp2 ? '  TP2 ' + f(sig.tp2) : ''}` +
+          (sig.entryType === 'LIMIT' ? `\nLIMIT order: place it now at ${f(sig.entry)} (valid 30 min)` : `\nDon't chase: skip if price is already past ${f(chase)}`) +
           (sig.size > 0 && sig.size < 1 ? '\nHalf size (weaker pair)' : '') + (sig.unproven ? '\nRoyalty (no proven edge yet)' : '') + '\nEducational, not financial advice.'
           + '\n' + robotLine(v, sig);
         console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
@@ -103,7 +105,7 @@ async function main() {
         if (!ALL && (p.market || 'synthetic') !== 'synthetic') return;
         const f = (x) => M.fmt(x, p.dec), word = p.dir === 'BUY' ? 'above' : 'below';
         const title = p.stage === 'READY' ? `[${v.label}] GET READY: ${p.dir} ${p.name} ${p.grade}` : `[${v.label}] ${p.dir} LIKELY NEXT CANDLE: ${p.name} ${p.grade}`;
-        const body = (p.stage === 'READY' ? `If a 2m candle closes ${word} ${f(p.level)}, a ${p.dir} signal fires. Not a signal yet.` : `Price is ${word} ${f(p.level)} now. If this 2m candle closes there (about 1 min), the ${p.dir} signal fires.`) +
+        const body = (p.stage === 'READY' ? `If a 2m candle closes ${word} ${f(p.level)}, a ${p.dir} signal fires. Not a signal yet.` : `Price is ${word} ${f(p.level)} now. If this 2m candle closes there (about 1 min), the ${p.dir} signal fires. To be in on time you can enter now near ${f(p.entry)} (same SL and TP1) and get out if the candle closes back inside ${f(p.level)}.`) +
           `\nPlanned entry ${f(p.entry)}  SL ${f(p.sl)}  TP1 ${f(p.tp1)}\nEducational, not financial advice.`;
         console.log(new Date().toISOString(), title);
         push(title, body, p.stage === 'READY' ? 'hourglass_flowing_sand' : 'zap');

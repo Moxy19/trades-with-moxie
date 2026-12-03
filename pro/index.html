@@ -2178,7 +2178,7 @@ function preText(p) {
   const word = p.dir === 'BUY' ? 'above' : 'below', lv = fmt(p.level, p.dec);
   return p.stage === 'READY'
     ? { title: `GET READY: ${p.dir} ${p.name} (${p.grade})`, body: `If a 2m candle closes ${word} ${lv}, a ${p.dir} signal fires. Planned entry about ${fmt(p.entry, p.dec)}, SL ${fmt(p.sl, p.dec)}, TP1 ${fmt(p.tp1, p.dec)}. Not a signal yet: wait for the ${p.dir} alert.` }
-    : { title: `${p.dir} LIKELY NEXT CANDLE: ${p.name} (${p.grade})`, body: `Price is ${word} ${lv} now. If this 2m candle closes there (about 1 minute), the ${p.dir} signal fires. Entry about ${fmt(p.entry, p.dec)}, SL ${fmt(p.sl, p.dec)}, TP1 ${fmt(p.tp1, p.dec)}.` };
+    : { title: `${p.dir} LIKELY NEXT CANDLE: ${p.name} (${p.grade})`, body: `Price is ${word} ${lv} now. If this 2m candle closes there (about 1 minute), the ${p.dir} signal fires. To be in on time you can enter now near ${fmt(p.entry, p.dec)} (SL ${fmt(p.sl, p.dec)}, TP1 ${fmt(p.tp1, p.dec)}) and get out if the candle closes back inside ${lv}.` };
 }
 function onPre(p) {
   const x = preText(p);
