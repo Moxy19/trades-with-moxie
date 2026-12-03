@@ -34,3 +34,19 @@ Demand/supply bases are rare (<1/day). With 1H/2H/4H bias 3/3 the numbers stay t
 ## Verdict
 
 No zone type is respected on Vol/Step indices. Price reverses at an order block, demand zone or liquidity level exactly as often as at any price at the same distance, and the move size after the touch matches GBM. The win rate at every TP1 equals 1/(1+TP). The size of the move is predictable, but the direction isn't.
+
+## 1m, 2m and 5m zones + liquidity sweeps (`zones-lowtf-*.txt`)
+
+Same rules, zones built on 1m/2m/5m candles; a sweep = a candle wicks past a fresh swing level and closes back, entry at the next open, stop 0.3 unit past the wick. Compared with two coin-flip data sets (rw1, rw2).
+
+| Zone (TP1 0.3R) | Trades/day | Reverse first (fair) | Win (fair 76.9%) | PF | Coin-flip win |
+|---|---|---|---|---|---|
+| 1m order block | 298 | 50.3% (53.0%) | 66.7% | 0.41 | 70.1-70.6% |
+| 2m order block | 132 | 50.9% (53.2%) | 71.4% | 0.59 | 73.6-73.8% |
+| 5m order block | 46 | 51.6% (53.4%) | 73.8% | 0.73 | 74.9-76.5% |
+| 1m sweep | 958 | 44.8% (44.3%) | 67.0% | 0.34 | 68.3-69.1% |
+| 2m sweep | 508 | 43.9% (44.0%) | 72.0% | 0.52 | 73.3-73.8% |
+| 5m sweep | 212 | 44.5% (43.8%) | 75.2% | 0.72 | 75.2-75.7% |
+| 5m liquidity touch | 453 | 32.6% (33.3%) | 68.6% | 0.46 | 71.5-71.9% |
+
+Lower timeframes are worse, not better: the reaction rate is still the coin-flip rate, and the spread is a bigger share of a small stop. (Wins sit under 76.9% on coin-flip data too because a 1m candle can hit the stop before a target can count; the fair comparison is real vs coin-flip, and real is never ahead.) 1H/2H/4H bias 3/3 changes nothing.

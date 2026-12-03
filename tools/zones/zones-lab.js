@@ -12,7 +12,7 @@ const z = require('zlib'), fs = require('fs'), path = require('path');
 const dir = process.argv[2];
 const SPREAD = +(process.env.SPREAD || 0.02), TP = +(process.env.TP || 0.3);
 const MKTS = (process.env.MKTS || 'R_25,1HZ25V,stpRNG,R_50,R_75,R_100,1HZ75V').split(',');
-const ZTF = [900, 3600]; const LIFE = 200; // zone lives 200 zone-candles
+const ZTF = (process.env.ZTF || '900,3600').split(',').map(Number); const LIFE = 200; // zone lives 200 zone-candles
 
 function agg(m1, sec) { const o = []; let c = null; for (const [t, op, h, l, cl] of m1) { const b = Math.floor(t / sec) * sec; if (!c || c[0] !== b) { if (c) o.push(c); c = [b, op, h, l, cl]; } else { c[2] = Math.max(c[2], h); c[3] = Math.min(c[3], l); c[4] = cl; } } if (c) o.push(c); return o; }
 function ema(B, n) { const a = []; let v = null; const k = 2 / (n + 1); for (const b of B) { v = v == null ? b[4] : v + k * (b[4] - v); a.push(v); } return a; }
@@ -65,25 +65,41 @@ for (const s of MKTS) {
       let k = j; for (; k < end; k++) if (zn.d > 0 ? m1[k][3] <= near : m1[k][2] >= near) break;
       if (k >= end) continue; // never touched
       const d = zn.d, u = zn.unit, fill = d > 0 ? Math.min(m1[k][1], near) : Math.max(m1[k][1], near);
-      const stop = far - d * 0.3 * u, risk = Math.abs(fill - stop); if (!(risk > 0)) continue;
-      
-      // walk forward from the touch candle (on the touch candle only the stop counts: we can't know the order)
+      walk(k, fill, far - d * 0.3 * u, d, u, true, g, zn.type);
+    }
+    // liquidity sweeps: a zone-TF candle wicks past a fresh swing level and closes back -> enter at the next open
+    for (const zn of findZones(B, A, g)) {
+      if (zn.type !== 'LIQ') continue;
+      const L = zn.d > 0 ? zn.hi : zn.lo, d = zn.d, u = zn.unit;
+      const bi = B.findIndex((b) => b[0] === zn.tReady); if (bi < 0) continue;
+      for (let i = bi; i < Math.min(B.length - 1, bi + LIFE); i++) {
+        const b = B[i];
+        if (d > 0 ? b[4] < L : b[4] > L) break;                      // closed through the level: no sweep, level gone
+        if (d > 0 ? b[3] < L : b[2] > L) {                           // wicked through and closed back = sweep
+          const k = idx.get(B[i + 1][0]); if (k == null) break;
+          const ext = d > 0 ? b[3] : b[2];
+          walk(k, m1[k][1], ext - d * 0.3 * u, d, u, false, g, 'SWEEP');
+          break;
+        }
+      }
+    }
+  }
+  function walk(k, fill, stop, d, u, skipFirst, g, type) {
+      const risk = Math.abs(fill - stop); if (!(risk > 0) || (d > 0 ? stop >= fill : stop <= fill)) return;
+      // walk forward (on a limit's touch candle only the stop counts: we can't know the order)
       let rev = null, revMin = null, tpHit = null, maxFav = 0, contMin = null, k2 = k; const lim = Math.min(m1.length, k + 1440);
       for (; k2 < lim; k2++) {
         const b = m1[k2]; const adverse = d > 0 ? b[3] <= stop : b[2] >= stop;
         if (adverse) { if (rev == null) { rev = false; contMin = k2 - k; } if (tpHit == null) tpHit = false; break; }
-        if (k2 === k) continue;
+        if (skipFirst && k2 === k) continue;
         const fav = d > 0 ? b[2] - fill : fill - b[3]; if (fav > maxFav) maxFav = fav;
         if (tpHit == null && fav >= TP * risk) tpHit = true;
         if (rev == null && fav >= u) { rev = true; revMin = k2 - k; }
       }
-      if (rev == null || tpHit == null) continue; // unresolved within 24h (rare)
-      // theory for a memoryless market from the fill: P(reach +1u before stop) and P(TP before stop)
-      const dStop = Math.abs(fill - stop);
-      ev.push({ s, g, type: zn.type, d, t: m1[k][0], rev, revMin, contMin, tpHit, maxFavU: maxFav / u,
-        pRev: dStop / (dStop + u), pTp: 1 / (1 + TP), costR: (SPREAD * med15) / risk,
+      if (rev == null || tpHit == null) return; // unresolved within 24h (rare)
+      ev.push({ s, g, type, d, t: m1[k][0], rev, revMin, contMin, tpHit, maxFavU: maxFav / u,
+        pRev: risk / (risk + u), pTp: 1 / (1 + TP), costR: (SPREAD * med15) / risk,
         bias: [3600, 7200, 14400].map((gg) => side(gg, m1[k][0])).filter((v) => v === d).length });
-    }
   }
 }
 
@@ -99,12 +115,12 @@ function rep(name, E) {
 }
 console.log(`Zones lab  days=${days.toFixed(0)}  markets=${MKTS.join(',')}  TP=${TP}R  spread=${SPREAD}xATR15`);
 console.log('fair = what a memoryless market gives for the same distances; z beyond +-2 would be a real effect\n');
-for (const g of ZTF) for (const type of ['OB', 'DS', 'LIQ']) {
+for (const g of ZTF) for (const type of ['OB', 'DS', 'LIQ', 'SWEEP']) {
   const E = ev.filter((x) => x.g === g && x.type === type);
   rep(`${g / 60}m ${type}`, E); rep(`${g / 60}m ${type} bias 3/3`, E.filter((x) => x.bias === 3));
 }
 rep('ALL zones', ev); rep('ALL bias 3/3', ev.filter((x) => x.bias === 3)); rep('ALL bias 0/3 (against)', ev.filter((x) => x.bias === 0));
-const half = (Math.min(...ev.map((x) => x.t)) + Math.max(...ev.map((x) => x.t))) / 2;
+const half = (ev.reduce((a, x) => Math.min(a, x.t), Infinity) + ev.reduce((a, x) => Math.max(a, x.t), 0)) / 2;
 rep('ALL first half', ev.filter((x) => x.t < half)); rep('ALL second half', ev.filter((x) => x.t >= half));
 console.log('');
 for (const s of MKTS) rep(s, ev.filter((x) => x.s === s));
