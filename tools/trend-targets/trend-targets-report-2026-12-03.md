@@ -48,3 +48,37 @@ Vol 25 (R_25) alone on M1: T1 50%, T2 34%, PF 1.01. Golden rule on or off makes 
 **Verdict: no edge.** The indicator matches random entries and coin-flip data at every level. On a random walk, hitting +1R before -1R is a 50/50 by maths, and that is what we see. The 75% win target can't come from these targets: at 1R the best possible on these markets is about 50%. A TP of about 0.33R would show ~75% wins, but only because the target is small, not because the signal is good.
 
 What made the trade in the video look so good is one strong up-move caught on M1, with many positions stacked. A single screen recording shows the winners; it can't show the hit rate.
+
+---
+
+# v2: aiming for 85% wins (3 Dec 2026)
+
+## How Vol and Step indices move (measured on 100 days of 1m data, `gbm-step-stats-2026-12-03.txt`)
+
+- **Volatility indices are textbook GBM.** Measured annual volatility: Vol 25 = 25.0%, Vol 50 = 49.9%, Vol 75 = 75.0%, Vol 100 = 100.1%, Vol 25 (1s) = 25.0%. The number in the name is exactly the volatility, on every timeframe.
+- **Step Index** moves in fixed 0.1 steps, up or down with equal chance (about 7.6% a year at its price level). It behaves like our coin-flip data.
+- **No memory.** Lag-1 autocorrelation is 0.00 on 1m, 5m and 1H. After 3 or 5 candles in a row in one direction, the next candle goes the same way 49-51% of the time. There is no "momentum keeps going" effect.
+- So moxy's theory is half right: GBM tells you **how far and how fast** price moves (that is what the stop in ATR does), but nothing in the chart picks **direction** better than a coin.
+- The maths for any market with no drift: chance of reaching +TP before -1R = **1 / (1 + TP)**. TP 1R = 50%, 0.5R = 67%, 0.3R = 77%, 0.2R = 83%, **0.15R = 87%**, 0.1R = 91%.
+
+## What v2 adds
+
+- 1H / 2H / 4H bias (last closed candle vs EMA 50) with a dashboard; signals need 3 of 3 to agree (setting).
+- **BUY AGAIN / SELL AGAIN** re-entries: within 60 candles of a breakout, a pullback that touches the mid EMA, then a candle that closes back past the fast EMA and the last candle's high/low.
+- **TP1** before the runner targets, default **0.15R**; then T1-T4 at 1R-4R.
+
+## Lab result, M5, 7 Vol/Step markets, 100 days, after spread (`lab85-m5-real-2026-12-03.txt`)
+
+Control = the same moments with a random direction. Theory = 1/(1+TP).
+
+| TP1 | Signals (3/3 bias) | Win | R per trade | PF | Random direction | Theory |
+|---|---|---|---|---|---|---|
+| 0.10R | 174/day | 90.0% | -0.025 | 0.75 | 90.0% | 90.9% |
+| **0.15R** | 174/day | **86.1%** | **-0.025** | **0.82** | **86.1%** | 87.0% |
+| 0.20R | 174/day | 82.4% | -0.026 | 0.85 | 82.4% | 83.3% |
+| 0.30R | 174/day | 76.0% | -0.028 | 0.89 | 76.1% | 76.9% |
+| 1R | 174/day | 49.0% | -0.035 | 0.93 | 49.9% | 50.0% |
+
+Breakouts, re-entries and line-fractal crosses each match random direction too, with or without the 1H/2H/4H filter, in both halves of the data. The same indicator on **coin-flip data** wins 86.1% at TP1 0.15R as well (`lab85-m5-coinflip-2026-12-03.txt`).
+
+**Verdict:** 85%+ is reachable, but only through the small TP1 (0.15R). It is the same win rate a coin would give, and after spread it loses about 0.025R per trade (PF 0.82). Our earlier 75-85% results (main, v1.15, Pro) fit the same maths: TP1 0.2-0.3R gives 77-83% from any direction.
