@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zones Forward Test</title>
+<meta name="description" content="TradesbySci Zones forward test (Step 100 floors and ceilings): every trade, logged live, compared with chance. Educational, not financial advice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF8F4;--panel:#FFFFFF;--panel2:#F5F0E8;--line:rgba(24,24,44,.10);
+  --text:#18182C;--muted:#5A5A74;--dim:#8888A0;
+  --buy:#2F9A7E;--sell:#D9604A;--coral:#E8735A;--mint:#5BBFA4;--lav:#8B7FD4;--sand:#C8A870;--warn:#C0802A;
+  --mint3:#D8F0EA;--coral3:#FADDD8;--sand3:#FAF0D8;--lav3:#E8E4F8;
+  --shadow:0 2px 12px rgba(24,24,44,.05);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14142A;--panel:#1C1C31;--panel2:#23233C;--line:rgba(251,248,244,.10);
+  --text:#F3EFE8;--muted:#B7B5C8;--dim:#8888A0;
+  --buy:#6FD0B4;--sell:#F0907A;--coral:#F0907A;--mint:#6FD0B4;--lav:#A9A0E8;--sand:#D8BC88;--warn:#E0A050;
+  --mint3:rgba(111,208,180,.14);--coral3:rgba(240,144,122,.14);--sand3:rgba(216,188,136,.14);--lav3:rgba(169,160,232,.14);
+  --shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#14142A;--panel:#1C1C31;--panel2:#23233C;--line:rgba(251,248,244,.10);
+  --text:#F3EFE8;--muted:#B7B5C8;--dim:#8888A0;
+  --buy:#6FD0B4;--sell:#F0907A;--coral:#F0907A;--mint:#6FD0B4;--lav:#A9A0E8;--sand:#D8BC88;--warn:#E0A050;
+  --mint3:rgba(111,208,180,.14);--coral3:rgba(240,144,122,.14);--sand3:rgba(216,188,136,.14);--lav3:rgba(169,160,232,.14);
+  --shadow:none;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.15;margin:0 0 6px}
+h2{font-family:"Playfair Display",Georgia,serif;font-size:20px;margin:32px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+button.theme{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.n{font-size:12.5px;color:var(--dim)}
+.verdict{margin-top:12px;border-radius:14px;padding:14px 16px;background:var(--lav3);border:1px solid var(--line)}
+.verdict b{font-weight:600}
+.bar{position:relative;height:30px;background:var(--panel2);border-radius:8px;margin:14px 0 4px;overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--mint);opacity:.55}
+.bar .mk{position:absolute;top:0;bottom:0;width:2px}
+.bar .lbl{position:absolute;top:6px;font-size:11.5px;white-space:nowrap;padding:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel2)}
+tr:last-child td{border-bottom:none}
+.buy{color:var(--buy);font-weight:600}.sell{color:var(--sell);font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.p-win{background:var(--mint3);color:var(--buy)}.p-loss{background:var(--coral3);color:var(--sell)}
+.p-open{background:var(--lav3);color:var(--lav)}.p-pend{background:var(--sand3);color:var(--warn)}.p-cxl{background:var(--panel2);color:var(--dim)}
+svg{display:block;width:100%;height:auto}
+.rules li{margin:4px 0}
+.muted{color:var(--muted)}
+.foot{margin-top:36px;font-size:13px;color:var(--dim)}
+.err{color:var(--sell)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Floors &amp; ceilings forward test</h1>
+      <p class="sub">Step Index 100 on Deriv. Every trade is logged automatically, wins and losses alike, and compared with what pure chance would give. The rules are frozen, so nothing gets tuned during the test.</p>
+    </div>
+    <button class="theme" id="themeBtn" type="button">Theme</button>
+  </div>
+
+  <div class="grid" id="cards"></div>
+  <div class="bar" id="bar"></div>
+  <div class="legend">
+    <span><i style="background:var(--mint);opacity:.55"></i>Live win rate</span>
+    <span><i style="background:var(--sell)"></i>Chance (70%)</span>
+    <span><i style="background:var(--lav)"></i>Pass mark (74%)</span>
+    <span><i style="background:var(--sand)"></i>100-day backtest (75.8%)</span>
+  </div>
+  <div class="verdict" id="verdict">Loading the live log…</div>
+
+  <h2>Running total (R after spread)</h2>
+  <div class="card" id="curve"><span class="muted">No closed trades yet.</span></div>
+
+  <h2>Win rate by timeframe</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Timeframe</th><th>Closed</th><th>Win rate</th><th>Net R</th><th>Backtest win rate</th></tr></thead>
+    <tbody id="bytf"></tbody>
+  </table></div>
+
+  <h2>Every trade</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Filled (SAST)</th><th>TF</th><th>Side</th><th>Zone</th><th>Entry</th><th>SL</th><th>TP</th><th>Status</th><th>R (after spread)</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="9" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  <p class="n" id="updated"></p>
+
+  <h2>The rules (frozen 5 Dec 2026)</h2>
+  <ul class="rules">
+    <li><b>Timeframes:</b> 5m, 15m, 30m, 1H and 2H on Step Index 100. Each one runs on its own, with one trade at a time.</li>
+    <li><b>Expected size (E):</b> the median high-to-low size of the last 60 candles on that timeframe.</li>
+    <li><b>Zones:</b> swing highs and lows (a candle beating the 2 candles on each side) from the last 120 candles. Swings that sit close together (within 0.3E) form a ceiling or a floor. Only zones with <b>4 or more swings</b> are traded.</li>
+    <li><b>Entry:</b> when each candle opens, a sell limit goes at the bottom of the nearest 4+ ceiling above price and a buy limit at the top of the nearest 4+ floor below. Both are valid until that candle closes. The first one to fill cancels the other. A zone trades once until it gains another swing.</li>
+    <li><b>Stop:</b> 0.75E beyond the far side of the zone. <b>Target:</b> 0.35E from the entry. If neither is hit within 2 candles, the trade closes at market.</li>
+    <li><b>Spread:</b> 0.088 points (2% of the median 15m size) is taken off every trade, the same as in the backtest. A win is a trade that ends above zero after spread.</li>
+  </ul>
+
+  <h2>How to read it</h2>
+  <p>With a small target and a wider stop, even random entries win often. On 15 coin-flip copies of Step Index with the same volatility, these exact rules won about <b>70%</b> of trades, and every copy lost money after spread. In the 100-day backtest the real Step Index won <b>75.8%</b> (74.1% in the first 60 days, 78.0% in the last 40) with profit factor 1.17, about 8 trades a day. The test passes if, after <b>300 closed trades</b> (about 5 to 6 weeks), the win rate is <b>74% or more</b>, the profit factor is <b>1.1 or more</b>, and the result is clearly above chance (less than 5% odds of luck). The edge is thin: it disappears if the real spread is above about 0.2 points, so check your MT5 spread.</p>
+
+  <p class="foot">TradesbySci forward test. Educational, not financial advice. Past results, including this log, do not promise future results. The log refreshes every 5 minutes. A runner restart can add a short delay.</p>
+</div>
+<script>
+(function(){
+  var URL_LOG = 'https://raw.githubusercontent.com/Moxy19/trades-with-moxie/live-log/ZONE.json';
+  var CHANCE = 0.70, PASS = 0.74, BT = 0.758, NEED = 300;
+  var BT_TF = { '5m': '75.7%', '15m': '74.5%', '30m': '75.2%', '1H': '76.0%', '2H': '88.0%' };
+  var root = document.documentElement;
+  function savedTheme(){ try { return localStorage.getItem('tbs.theme'); } catch(e){ return null; } }
+  var th = savedTheme(); if (th === 'dark' || th === 'light') root.setAttribute('data-theme', th);
+  document.getElementById('themeBtn').onclick = function(){
+    var cur = root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var nx = cur === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', nx);
+    try { localStorage.setItem('tbs.theme', nx); } catch(e){}
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function sast(t){ var d = new Date((t + 7200) * 1000); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.toISOString().slice(11,16); }
+  function fmt(x){ return x == null ? '' : (+x).toFixed(1); }
+  // one-sided binomial tail P(X >= k | n, p)
+  function tail(n, k, p){ var s = 0, lp = Math.log(p), lq = Math.log(1-p), lc = 0;
+    for (var i = 0; i <= n; i++){ if (i > 0) lc += Math.log(n - i + 1) - Math.log(i); if (i >= k) s += Math.exp(lc + i*lp + (n-i)*lq); } return Math.min(1, s); }
+  function card(k, v, n){ return '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + '</div><div class="n">' + (n || '') + '</div></div>'; }
+  function render(j){
+    var L = (j.signals || []).filter(function(x){ return x.status !== 'CANCELLED'; });
+    var trades = L.filter(function(x){ return x.status === 'OPEN' || x.status === 'CLOSED'; }).sort(function(a,b){ return b.filledAt - a.filledAt; });
+    var done = L.filter(function(x){ return x.status === 'CLOSED'; }).sort(function(a,b){ return a.closedAt - b.closedAt; });
+    var open = L.filter(function(x){ return x.status === 'OPEN'; }).length, pend = L.filter(function(x){ return x.status === 'PENDING'; }).length;
+    var cxl = (j.meta && j.meta.cancelled) || 0;
+    var n = done.length, w = 0, g = 0, l = 0, eq = 0, pts = [0];
+    done.forEach(function(x){ if (x.win) w++; var r = x.Rnet; if (r > 0) g += r; else l -= r; eq += r; pts.push(eq); });
+    var wr = n ? w / n : null, pf = l ? g / l : (g ? Infinity : null);
+    var first = done.length ? done[0].filledAt : (trades.length ? trades[trades.length-1].filledAt : null), days = first ? Math.max(1, (Date.now()/1000 - first) / 86400) : 0;
+    $('cards').innerHTML =
+      card('Closed trades', n + ' / ' + NEED, open + ' open, ' + pend + ' limits waiting, ' + cxl + ' limits expired') +
+      card('Win rate', wr == null ? '–' : (100*wr).toFixed(1) + '%', 'chance 70% · pass 74%') +
+      card('Profit factor', pf == null ? '–' : pf === Infinity ? '∞' : pf.toFixed(2), 'after spread · pass 1.1') +
+      card('Net R', (eq >= 0 ? '+' : '') + eq.toFixed(2) + 'R', 'after spread') +
+      card('Trades a day', days ? (trades.length / days).toFixed(1) : '–', first ? 'since ' + sast(first) + ' SAST' : 'waiting for the first');
+    var pos = function(p){ return Math.max(0, Math.min(100, (p - 0.5) / 0.5 * 100)); };
+    var bar = '';
+    if (wr != null) bar += '<div class="fill" style="width:' + pos(wr) + '%"></div>';
+    [[CHANCE,'var(--sell)'],[PASS,'var(--lav)'],[BT,'var(--sand)']].forEach(function(m){ bar += '<div class="mk" style="left:' + pos(m[0]) + '%;background:' + m[1] + '"></div>'; });
+    bar += '<div class="lbl" style="left:0">50%</div><div class="lbl" style="right:0">100%</div>';
+    $('bar').innerHTML = bar;
+    var v;
+    if (n < 100) v = '<b>Too early to judge.</b> ' + n + ' closed trade' + (n === 1 ? '' : 's') + ' so far. The gap between this rule and chance is only about 5 points, so it takes hundreds of trades to see it. The verdict counts at 300. A win rate around 70% means nothing on its own: that is what chance gives.';
+    else {
+      var p = tail(n, w, CHANCE), pass = wr >= PASS && pf >= 1.1;
+      v = '<b>' + (n < NEED ? 'Provisional (' + n + ' of ' + NEED + '): ' : 'Final: ') + (pass && p < 0.05 ? 'passing, and above chance.' : pass ? 'passing the marks, but not yet clearly above chance.' : 'not passing.') + '</b> ' +
+        w + ' of ' + n + ' trades won (' + (100*wr).toFixed(1) + '%). If the rules had no edge, a result this good or better would happen ' + (100*p).toFixed(1) + '% of the time by luck' + (p < 0.05 ? ', which is rare.' : ', so luck can still explain it.');
+    }
+    $('verdict').innerHTML = v;
+    if (n) {
+      var W = 900, H = 180, mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts); if (mx === mn) { mx += 1; mn -= 1; }
+      var X = function(i){ return 30 + i * (W - 40) / Math.max(1, pts.length - 1); }, Y = function(v){ return 10 + (mx - v) / (mx - mn) * (H - 20); };
+      var d = pts.map(function(v,i){ return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join(' ');
+      $('curve').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Running total in R">' +
+        '<line x1="30" x2="' + (W-10) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="var(--dim)" stroke-dasharray="4 4" stroke-width="1"/>' +
+        '<text x="0" y="' + (Y(0)+4) + '" font-size="12" fill="var(--dim)">0R</text>' +
+        '<path d="' + d + '" fill="none" stroke="var(--lav)" stroke-width="2.5" stroke-linejoin="round"/></svg>' +
+        '<div class="n">' + n + ' closed trades, ' + (eq >= 0 ? '+' : '') + eq.toFixed(2) + 'R after spread</div>';
+    }
+    $('bytf').innerHTML = ['5m','15m','30m','1H','2H'].map(function(tf){
+      var D = done.filter(function(x){ return x.tf === tf; }), ww = D.filter(function(x){ return x.win; }).length, e = D.reduce(function(s,x){ return s + x.Rnet; }, 0);
+      return '<tr><td>' + tf + '</td><td>' + D.length + '</td><td>' + (D.length ? (100*ww/D.length).toFixed(1) + '%' : '–') + '</td><td>' + (D.length ? (e >= 0 ? '+' : '') + e.toFixed(2) + 'R' : '–') + '</td><td>' + BT_TF[tf] + '</td></tr>';
+    }).join('');
+    $('rows').innerHTML = trades.length ? trades.slice(0, 300).map(function(x){
+      var st = x.status === 'CLOSED' ? (x.win ? '<span class="pill p-win">Win</span>' : '<span class="pill p-loss">Loss</span>') : '<span class="pill p-open">Open</span>';
+      return '<tr><td>' + sast(x.filledAt) + '</td><td>' + x.tf + '</td><td class="' + (x.d > 0 ? 'buy' : 'sell') + '">' + x.dir + '</td>' +
+        '<td>' + x.touches + '-touch ' + (x.d < 0 ? 'ceiling' : 'floor') + '</td><td>' + fmt(x.entry) + '</td><td>' + fmt(x.sl) + '</td><td>' + fmt(x.tp) + '</td><td>' + st + (x.reason ? ' <span class="n">' + x.reason + '</span>' : '') + '</td>' +
+        '<td>' + (x.status === 'CLOSED' ? (x.Rnet >= 0 ? '+' : '') + x.Rnet.toFixed(2) : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="muted">No trades yet. The first ones usually appear within a few hours.</td></tr>';
+    $('updated').textContent = 'Log saved ' + (j.savedAt ? new Date(j.savedAt).toLocaleString() : '?') + '. Checked ' + new Date().toLocaleTimeString() + '.';
+  }
+  function load(){
+    fetch(URL_LOG + '?t=' + Date.now(), { cache: 'no-store' }).then(function(r){ if (r.status === 404) return { signals: [] }; if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(render).catch(function(e){ $('verdict').innerHTML = '<span class="err">Could not load the live log (' + e.message + '). It will retry in 5 minutes.</span>'; });
+  }
+  load(); setInterval(load, 5 * 60000);
+})();
+</script>
+</body>
+</html>
