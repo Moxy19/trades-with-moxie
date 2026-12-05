@@ -11,6 +11,8 @@
  *      (the workflow stores LOG_DIR on the 'live-log' branch).
  *      IRL (optional, default on): '0' turns off the IRL->ERL forward test (irl/irl-engine.js, Vol 25 (1s) + Step 100),
  *      whose record goes to LOG_DIR/IRL.json and is shown on the public page /irl/.
+ *      ZONES (optional, default on): '0' turns off the Step 100 floor/ceiling forward test (zones/zone-engine.js),
+ *      whose record goes to LOG_DIR/ZONE.json and is shown on the public page /zones/.
  */
 'use strict';
 const path = require('path');
@@ -126,6 +128,7 @@ async function main() {
     await new Promise((r) => setTimeout(r, 5000)); // stagger the versions so the feed is not hammered
   }
   if (process.env.IRL !== '0') await startIrl().catch((e) => console.log('IRL start failed:', e.message)); // never stops the other versions
+  if (process.env.ZONES !== '0') await startZones().catch((e) => console.log('ZONE start failed:', e.message));
   if (RUN_MIN > 0) setTimeout(() => { saveLogs(); console.log(`stopping after ${RUN_MIN} min, ${sent} alerts sent`); process.exit(0); }, RUN_MIN * 60000);
   setInterval(saveLogs, 10 * 60000);
   setInterval(() => console.log(new Date().toISOString(), `alive, ${sent} alerts sent, up ${Math.round((Date.now() - started) / 60000)} min`), 30 * 60000);
@@ -176,6 +179,47 @@ async function startIrl() {
     for (const s of engine.signals) if (s.late && s.status === 'PENDING' && !s.alerted) alertSetup(s);
     console.log('IRL scanning', I.MARKETS.length, 'markets'); saveLogs();
   }).catch((e) => console.log('IRL failed:', e.message));
+}
+
+// ZONE forward test (frozen 5 Dec 2026 rules): Step 100 floors/ceilings with 4+ swings on 5m-2H, limit at the zone,
+// stop 0.75E past it, target 0.35E. Phone alerts: the limit orders on 30m/1H/2H (slow enough to place by hand),
+// and every fill and close on all timeframes. Unfilled limits expire quietly at their candle close.
+async function startZones() {
+  const Z = require(path.join(root, 'zones/zone-engine.js'));
+  const M = require(path.join(root, 'pro/moxie-engine.js')); // only for its Deriv feed and number format
+  const v = { label: 'ZONE', name: 'TradesbySci Zones (forward test)' };
+  const sast = (t) => new Date((t + 7200) * 1000).toISOString().slice(11, 16) + ' SAST';
+  const slow = (x) => x.tf === '30m' || x.tf === '1H' || x.tf === '2H';
+  const f = (x) => M.fmt(x, 1);
+  const engine = new Z.ZoneEngine({
+    onSignal(x, live) {
+      if (!live || !slow(x)) return;
+      x.alerted = true;
+      const title = `[ZONE] LIMIT ${x.dir} ${x.name} ${x.tf}`;
+      const body = `Version: ${v.name}\nLIMIT ${x.dir} at ${f(x.entry)}  SL ${f(x.sl)}  TP ${f(x.tp)}\n${x.touches}-touch ${x.d < 0 ? 'ceiling' : 'floor'} on the ${x.tf}. Valid until ${sast(x.expiresAt)}; if the other side fills first you get a cancel.` +
+        `\nForward test, educational, not financial advice.\n` + robotLine(v, Object.assign({}, x, { grade: 'ZONE' + x.tf, createdAt: x.t, tp2: null }));
+      console.log(new Date().toISOString(), title); push(title, body, x.d > 0 ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
+    },
+    onUpdate(x, before, live) {
+      if (!live) return;
+      let title = null, body = '';
+      if (before === 'PENDING' && x.status === 'OPEN') { title = `[ZONE] FILLED ${x.dir} ${x.name} ${x.tf}`; body = `Filled at ${f(x.entry)}. SL ${f(x.sl)}  TP ${f(x.tp)}. Time exit ${sast(x.holdEnd + 60)}.`; }
+      else if (x.status === 'CLOSED') { title = `[ZONE] CLOSED ${x.dir} ${x.name} ${x.tf} ${x.Rnet >= 0 ? '+' : ''}${x.Rnet.toFixed(2)}R`; body = `${x.win ? 'Win' : 'Loss'}: ${x.reason}.`; }
+      else if (x.status === 'CANCELLED' && x.alerted && before === 'PENDING' && /other side|same minute/.test(x.reason || '')) { title = `[ZONE] CANCEL ${x.dir} ${x.name} ${x.tf}`; body = `Remove the limit at ${f(x.entry)}: ${x.reason}.`; }
+      if (!title) return;
+      console.log(new Date().toISOString(), title);
+      push(title, body + '\nForward test, educational, not financial advice.', x.status === 'CLOSED' ? (x.win ? 'white_check_mark' : 'x') : 'bell');
+    },
+  });
+  // markets must exist before the log's zone memory is restored, so restore after startLive seeds them
+  let j = null;
+  if (LOG_DIR) { try { j = JSON.parse(fs.readFileSync(path.join(LOG_DIR, 'ZONE.json'), 'utf8')); engine.restoreSignals(j.signals || []); engine._usedMeta = j.meta && j.meta.used; if (j.meta && j.meta.lastT) engine.lastT = j.meta.lastT; if (j.meta && j.meta.cancelled) engine.cancelled = j.meta.cancelled; console.log('ZONE restored', (j.signals || []).length, 'signals'); } catch (e) { console.log('ZONE no earlier log:', e.code || e.message); } }
+  if (!j || !j.meta) engine.createFrom = Math.floor(Date.now() / 1000) - 60; // first start: nothing back-filled
+  logged.push({ v, engine });
+  const feed = new M.DerivFeed({ onStatus: (st) => console.log('ZONE feed:', st) });
+  try { await feed.connect(); } catch (e) { console.log('ZONE connect failed, will retry:', e.message); }
+  Z.startLive(engine, feed, { log: (m) => console.log('ZONE', m) }).then(() => { console.log('ZONE scanning', Z.MARKETS.length, 'market'); saveLogs(); })
+    .catch((e) => console.log('ZONE failed:', e.message));
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
