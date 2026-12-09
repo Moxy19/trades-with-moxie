@@ -136,6 +136,23 @@ class Market {
   }
 }
 
+
+// Read-only view of what the frozen rules see right now (for the /irl/ "Live now" panel). Does not change any rule.
+function marketContext(h4, price, t) {
+  let n = h4.length; while (n > 0 && h4[n - 1][0] + G4H > t) n--; const RB = h4.slice(0, n);
+  if (RB.length < 60) return null;
+  const E = emaArr(RB, 50), r = RB.length - 1;
+  const ht = RB[r][4] > E[r] && E[r] > E[r - 3] ? 1 : RB[r][4] < E[r] && E[r] < E[r - 3] ? -1 : 0;
+  let PH = null, PL = null;
+  for (let c = 2; c < RB.length - 2; c++) {
+    if (RB[c][2] > RB[c - 1][2] && RB[c][2] > RB[c - 2][2] && RB[c][2] >= RB[c + 1][2] && RB[c][2] >= RB[c + 2][2]) PH = RB[c][2];
+    if (RB[c][3] < RB[c - 1][3] && RB[c][3] < RB[c - 2][3] && RB[c][3] <= RB[c + 1][3] && RB[c][3] <= RB[c + 2][3]) PL = RB[c][3];
+  }
+  if (PH == null || PL == null || !(PH > PL)) return { ht, ema: E[r] };
+  const pos = (price - PL) / (PH - PL);
+  return { ht, ema: E[r], hi: PH, lo: PL, pos, buyZone: PL + 0.382 * (PH - PL), sellZone: PH - 0.382 * (PH - PL) };
+}
+
 class IrlEngine {
   constructor(hooks = {}) { this.hooks = hooks; this.signals = []; this.mk = {}; this.lastEval = {}; this.createFrom = 0; }
   restoreSignals(list) { this.signals = list.slice(); }
@@ -201,4 +218,5 @@ async function startLive(engine, feed, opts = {}) {
   }
 }
 
-module.exports = { IrlEngine, MARKETS, startLive, stepTrade, TP1 };
+const IRL_API = { IrlEngine, MARKETS, startLive, stepTrade, TP1, marketContext };
+if (typeof module === 'object' && module.exports) module.exports = IRL_API; else if (typeof window !== 'undefined') window.IRL = IRL_API;
