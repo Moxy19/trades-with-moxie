@@ -84,6 +84,10 @@ svg{display:block;width:100%;height:auto}
   </div>
   <div class="verdict" id="verdict">Loading the live log…</div>
 
+  <h2>Live now</h2>
+  <p class="sub" id="liveSub">Connecting to Deriv for live prices…</p>
+  <div class="grid" id="liveNow"></div>
+
   <h2>Running total (R after spread)</h2>
   <div class="card" id="curve"><span class="muted">No closed trades yet.</span></div>
 
@@ -191,6 +195,36 @@ svg{display:block;width:100%;height:auto}
       .then(render).catch(function(e){ $('verdict').innerHTML = '<span class="err">Could not load the live log (' + esc(e.message) + '). It will retry in 5 minutes.</span>'; });
   }
   load(); setInterval(load, 5 * 60000);
+})();
+</script>
+<script src="../pro/moxie-engine.js"></script>
+<script src="irl-engine.js"></script>
+<script>
+(function(){
+  // Live view: same 4H range, golden-rule trend and 38.2% zones the frozen rules use. A setup still needs a fresh 15m FVG in the zone.
+  if (!window.MoxieEngine || !window.IRL) return;
+  var feed = new MoxieEngine.DerivFeed({}), box = document.getElementById('liveNow'), sub = document.getElementById('liveSub');
+  var toBar = function(c){ return [+c.epoch, +c.open, +c.high, +c.low, +c.close]; };
+  function f(x, d){ return x == null ? '–' : (+x).toFixed(d); }
+  function one(m){
+    return Promise.all([feed.candles(m.symbol, 14400, 400), feed.candles(m.symbol, 60, 2)]).then(function(r){
+      var h4 = r[0].candles.map(toBar), last = r[1].candles[r[1].candles.length - 1], price = +last.close, now = Math.floor(Date.now()/1000);
+      var d = m.symbol === 'stpRNG' ? 1 : 2, c = IRL.marketContext(h4, price, now);
+      if (!c) return '<div class="card"><div class="k">' + m.name + '</div><div class="v">' + f(price, d) + '</div><div class="n">not enough 4H history</div></div>';
+      var trend = c.ht > 0 ? '<span class="buy">UP (buys only)</span>' : c.ht < 0 ? '<span class="sell">DOWN (sells only)</span>' : 'FLAT (no trades)';
+      var where = c.hi == null ? 'no confirmed 4H range yet' : 'Price is ' + Math.round(c.pos * 100) + '% up the 4H range ' + f(c.lo, d) + ' – ' + f(c.hi, d);
+      var ready = c.hi != null && ((c.ht > 0 && price <= c.buyZone) || (c.ht < 0 && price >= c.sellZone));
+      var need = c.hi == null ? '' : c.ht > 0 ? 'Buy zone: at or below ' + f(c.buyZone, d) : c.ht < 0 ? 'Sell zone: at or above ' + f(c.sellZone, d) : 'Waiting for the 4H trend';
+      var state = ready ? '<b class="buy">In the zone: a 15m FVG here would trigger a limit</b>' : '<b>Waiting</b>: ' + need;
+      return '<div class="card"><div class="k">' + m.name + '</div><div class="v">' + f(price, d) + '</div><div class="n">4H trend ' + trend + '<br>' + where + '<br>' + state + '</div></div>';
+    });
+  }
+  function tick(){
+    Promise.all(IRL.MARKETS.map(one)).then(function(h){ box.innerHTML = h.join('');
+      sub.textContent = 'Live Deriv prices, updated every 30 s (last ' + new Date().toLocaleTimeString() + '). Signals still come only from the always-on runner, which logs them below.'; })
+    .catch(function(e){ sub.textContent = 'Live prices unavailable right now (' + e.message + '). The log below still updates.'; });
+  }
+  feed.connect().then(function(){ tick(); setInterval(tick, 30000); }).catch(function(e){ sub.textContent = 'Could not reach Deriv (' + e.message + ').'; });
 })();
 </script>
 </body>
