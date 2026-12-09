@@ -13,6 +13,7 @@
  *      whose record goes to LOG_DIR/IRL.json and is shown on the public page /irl/.
  *      ZONES (optional, default on): '0' turns off the Step 100 floor/ceiling forward test (zones/zone-engine.js),
  *      whose record goes to LOG_DIR/ZONE.json and is shown on the public page /zones/.
+ *      ALERTS_ALL (optional): '1' also sends phone alerts for the log-only streams (v1.17.1 and ZONE). Default: logged quietly.
  */
 'use strict';
 const path = require('path');
@@ -34,7 +35,11 @@ const VERSIONS = [
   { label: 'v1.16', file: 'v116/moxie-engine.js', mgmt: 'volume', extra: { softStop: null } },
   { label: 'Sci', file: 'sci/moxie-engine.js', mgmt: null, name: 'TradesbySci' }, // Past Floor Retest test version
   { label: 'Sci2', file: 'sci2/moxie-engine.js', mgmt: null, name: 'TradesbySci v2' }, // KPOI + exhaustion (Master Rulebook)
+  // Forward-logged only (quiet: no phone alerts), so every version has a live record for /compare/
+  { label: 'v1.17.1', file: 'server/engines/v1.17.1.js', mgmt: null, name: 'TradesbySci v1.17.1 (A+ Fib pullbacks, TP1 0.25R)', quiet: true },
 ];
+// Streams added for the side-by-side comparison stay silent unless ALERTS_ALL=1.
+const LOUD_ALL = process.env.ALERTS_ALL === '1';
 
 function cfgFor(M, v) {
   const c = Object.assign({}, M.DEFAULTS);
@@ -96,6 +101,7 @@ async function main() {
     const engine = new M.Engine(cfgFor(M, v), {
       onSignal(sig) {
         if (!ALL && (sig.market || 'synthetic') !== 'synthetic') return;
+        if (v.quiet && !LOUD_ALL) { console.log(new Date().toISOString(), `[${v.label}] (logged, no alert)`, sig.dir, sig.name); return; }
         const d = sig.dec, f = (x) => M.fmt(x, d);
         const title = `[${v.label}] ${sig.dir} ${sig.name} ${sig.grade}`;
         const chase = sig.entry + (sig.tp1 - sig.entry) / 2; // past halfway to TP1 the edge is gone (lab: entering 1 min late = break-even)
@@ -108,6 +114,7 @@ async function main() {
       },
       // Pro only: early warnings about 2 candles (READY) and 1 candle (NEXT) before a signal
       onPre(p) {
+        if (v.quiet && !LOUD_ALL) return;
         if (!ALL && (p.market || 'synthetic') !== 'synthetic') return;
         const f = (x) => M.fmt(x, p.dec), word = p.dir === 'BUY' ? 'above' : 'below';
         const title = p.stage === 'READY' ? `[${v.label}] GET READY: ${p.dir} ${p.name} ${p.grade}` : `[${v.label}] ${p.dir} LIKELY NEXT CANDLE: ${p.name} ${p.grade}`;
@@ -193,7 +200,7 @@ async function startZones() {
   const f = (x) => M.fmt(x, 1);
   const engine = new Z.ZoneEngine({
     onSignal(x, live) {
-      if (!live || !slow(x)) return;
+      if (!live || !slow(x) || !LOUD_ALL) return; // logged only (no phone alerts) unless ALERTS_ALL=1
       x.alerted = true;
       const title = `[ZONE] LIMIT ${x.dir} ${x.name} ${x.tf}`;
       const body = `Version: ${v.name}\nLIMIT ${x.dir} at ${f(x.entry)}  SL ${f(x.sl)}  TP ${f(x.tp)}\n${x.touches}-touch ${x.d < 0 ? 'ceiling' : 'floor'} on the ${x.tf}. Valid until ${sast(x.expiresAt)}; if the other side fills first you get a cancel.` +
@@ -201,7 +208,7 @@ async function startZones() {
       console.log(new Date().toISOString(), title); push(title, body, x.d > 0 ? 'chart_with_upwards_trend' : 'chart_with_downwards_trend');
     },
     onUpdate(x, before, live) {
-      if (!live) return;
+      if (!live || !LOUD_ALL) return;
       let title = null, body = '';
       if (before === 'PENDING' && x.status === 'OPEN') { title = `[ZONE] FILLED ${x.dir} ${x.name} ${x.tf}`; body = `Filled at ${f(x.entry)}. SL ${f(x.sl)}  TP ${f(x.tp)}. Time exit ${sast(x.holdEnd + 60)}.`; }
       else if (x.status === 'CLOSED') { title = `[ZONE] CLOSED ${x.dir} ${x.name} ${x.tf} ${x.Rnet >= 0 ? '+' : ''}${x.Rnet.toFixed(2)}R`; body = `${x.win ? 'Win' : 'Loss'}: ${x.reason}.`; }
