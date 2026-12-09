@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradesbySci: all versions compared</title>
+<meta name="description" content="Every TradesbySci version side by side: 100-day backtest vs pure chance, and live forward results. Educational, not financial advice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF8F4;--panel:#FFFFFF;--panel2:#F5F0E8;--line:rgba(24,24,44,.10);
+  --text:#18182C;--muted:#5A5A74;--dim:#8888A0;
+  --buy:#2F9A7E;--sell:#D9604A;--coral:#E8735A;--mint:#5BBFA4;--lav:#8B7FD4;--sand:#C8A870;--warn:#C0802A;
+  --mint3:#D8F0EA;--coral3:#FADDD8;--sand3:#FAF0D8;--lav3:#E8E4F8;
+  --shadow:0 2px 12px rgba(24,24,44,.05);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14142A;--panel:#1C1C31;--panel2:#23233C;--line:rgba(251,248,244,.10);
+  --text:#F3EFE8;--muted:#B7B5C8;--dim:#8888A0;
+  --buy:#6FD0B4;--sell:#F0907A;--coral:#F0907A;--mint:#6FD0B4;--lav:#A9A0E8;--sand:#D8BC88;--warn:#E0A050;
+  --mint3:rgba(111,208,180,.14);--coral3:rgba(240,144,122,.14);--sand3:rgba(216,188,136,.14);--lav3:rgba(169,160,232,.14);
+  --shadow:none;}}
+:root[data-theme="dark"]{
+  --bg:#14142A;--panel:#1C1C31;--panel2:#23233C;--line:rgba(251,248,244,.10);
+  --text:#F3EFE8;--muted:#B7B5C8;--dim:#8888A0;
+  --buy:#6FD0B4;--sell:#F0907A;--coral:#F0907A;--mint:#6FD0B4;--lav:#A9A0E8;--sand:#D8BC88;--warn:#E0A050;
+  --mint3:rgba(111,208,180,.14);--coral3:rgba(240,144,122,.14);--sand3:rgba(216,188,136,.14);--lav3:rgba(169,160,232,.14);
+  --shadow:none;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:30px;line-height:1.15;margin:0 0 6px}
+h2{font-family:"Playfair Display",Georgia,serif;font-size:20px;margin:32px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+button.theme{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.n{font-size:12.5px;color:var(--dim)}
+.verdict{margin-top:12px;border-radius:14px;padding:14px 16px;background:var(--lav3);border:1px solid var(--line)}
+.verdict b{font-weight:600}
+.bar{position:relative;height:30px;background:var(--panel2);border-radius:8px;margin:14px 0 4px;overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--mint);opacity:.55}
+.bar .mk{position:absolute;top:0;bottom:0;width:2px}
+.bar .lbl{position:absolute;top:6px;font-size:11.5px;white-space:nowrap;padding:0 4px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--panel2)}
+tr:last-child td{border-bottom:none}
+.good{color:var(--buy);font-weight:600}.bad{color:var(--sell);font-weight:600}.meh{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div><h1>All versions, side by side</h1>
+<p class="sub">Backtest on the same 100 days of Volatility and Step data (24 Aug to 2 Dec 2026) with the same spread, compared with 5 pure-chance twin data sets. Live results come from the always-on runner and refresh every 15 minutes. Win = TP1 reached. Educational, not financial advice.</p></div>
+<button class="theme" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'">Theme</button></div>
+
+<h2>Live forward test (runner log)</h2>
+<p class="sub" id="liveNote">Loading…</p>
+<div class="tablewrap"><table id="live"><thead><tr><th>Version</th><th>Since</th><th>Trades</th><th>/day</th><th>TP1 win</th><th>PF</th><th>Net R</th><th>Max DD</th><th>Vol/Step only: trades · win · PF · R</th><th>Boom/Crash R*</th></tr></thead><tbody></tbody></table></div>
+<p class="n">* Boom/Crash results are flattered: the replay fills stops at the stop price, but real spikes jump past it. Judge versions on Vol/Step.</p>
+
+<h2>Backtest, 100 days, Vol/Step (ranked by edge over chance)</h2>
+<div class="tablewrap"><table id="bt"><thead><tr><th>#</th><th>Version</th><th>Trades</th><th>/day</th><th>Win</th><th>PF</th><th>Net R</th><th>Max DD</th><th>PF halves</th><th>Chance: win · PF</th><th>Edge vs chance (R/trade)</th><th>Beats twins</th><th>V25(1s)+Step: trades · win · PF</th></tr></thead><tbody></tbody></table></div>
+<p class="n">Edge = R per trade after spread minus the median of 5 chance twins. IRL and Zones were tuned on these same 100 days, so their live record is the real test. Sci2 has too few trades to judge.</p>
+</div>
+<script>
+var BT=[{"v":"Sci2","n":24,"pd":0.3,"win":42,"pf":1.44,"R":6.3,"avg":0.263,"dd":4.7,"h":[2.11,0.94],"twWin":29,"twPF":0.83,"twAvg":-0.127,"edge":0.39,"beat":5,"main":[8,25,0.53,-2.9],"d45":[44,0.7,30,0.77,-7.2]},{"v":"IRL","n":209,"pd":2.4,"win":78,"pf":1.49,"R":21.7,"avg":0.104,"dd":7.5,"h":[1.72,1.31],"twWin":69,"twPF":0.85,"twAvg":-0.047,"edge":0.151,"beat":5,"main":[209,78,1.49,21.7],"d45":[65,1.9,83,1.9,10]},{"v":"Zones","n":818,"pd":8.2,"win":76,"pf":1.17,"R":30.1,"avg":0.037,"dd":11,"h":[1.05,1.32],"twWin":69,"twPF":0.81,"twAvg":-0.055,"edge":0.092,"beat":5,"main":[818,76,1.17,30.1],"d45":[375,8.5,79,1.34,24.7]},{"v":"Pro","n":626,"pd":6.4,"win":85,"pf":1.49,"R":45.8,"avg":0.073,"dd":5.9,"h":[1.37,1.64],"twWin":84,"twPF":1.17,"twAvg":0.029,"edge":0.044,"beat":5,"main":null,"d45":[880,14.3,85,2.11,151.7]},{"v":"v1.14.1","n":478,"pd":4.9,"win":41,"pf":0.95,"R":-11.8,"avg":-0.025,"dd":46.6,"h":[0.88,1.03],"twWin":41,"twPF":0.92,"twAvg":-0.041,"edge":0.016,"beat":3,"main":[122,46,1.23,13.6],"d45":[759,11.9,45,1.15,54.9]},{"v":"v1.11.1","n":270,"pd":2.8,"win":87,"pf":1.11,"R":3.4,"avg":0.013,"dd":8.8,"h":[1.09,1.13],"twWin":84,"twPF":1.01,"twAvg":0.001,"edge":0.012,"beat":4,"main":[55,98,8.15,6.9],"d45":[371,5.8,88,2.69,66.5]},{"v":"Sci","n":138,"pd":1.4,"win":37,"pf":0.91,"R":-7.9,"avg":-0.058,"dd":16.4,"h":[1.08,0.75],"twWin":31,"twPF":0.93,"twAvg":-0.051,"edge":-0.007,"beat":2,"main":[41,46,1.48,10.8],"d45":[263,4.1,43,1.38,57.7]},{"v":"v1.17.1","n":1529,"pd":15.7,"win":80,"pf":1.03,"R":9.9,"avg":0.006,"dd":19.2,"h":[0.96,1.11],"twWin":80,"twPF":1.09,"twAvg":0.017,"edge":-0.011,"beat":1,"main":[438,82,1.16,12.9],"d45":[2544,41.4,80,1.26,133.9]},{"v":"v1.15.1","n":538,"pd":5.5,"win":76,"pf":1.12,"R":15.3,"avg":0.029,"dd":10,"h":[1.1,1.13],"twWin":78,"twPF":1.19,"twAvg":0.042,"edge":-0.013,"beat":2,"main":[124,73,0.97,-0.9],"d45":[839,13.6,79,1.72,133.4]},{"v":"v1.4.3","n":819,"pd":8.4,"win":76,"pf":1.07,"R":14.9,"avg":0.018,"dd":19.5,"h":[1,1.15],"twWin":78,"twPF":1.2,"twAvg":0.044,"edge":-0.026,"beat":0,"main":[272,74,0.98,-1.6],"d45":[1371,22.3,77,1.44,141.7]},{"v":"v1.16","n":791,"pd":8.1,"win":75,"pf":1.01,"R":1.7,"avg":0.002,"dd":17.5,"h":[0.92,1.1],"twWin":78,"twPF":1.14,"twAvg":0.032,"edge":-0.03,"beat":1,"main":[284,74,0.95,-3.5],"d45":[1920,29.8,77,1.89,406.4]}];
+var LABELS=['IRL','ZONE','Pro','v1.4.3','v1.11.1','v1.14.1','v1.15.1','v1.16','v1.17.1','Sci','Sci2'];
+var BASE='https://raw.githubusercontent.com/Moxy19/trades-with-moxie/live-log/';
+function cls(pf){if(pf==null)return 'good';return pf>=1.3?'good':pf>=1.05?'meh':'bad'}
+function f(x,d){return x==null?'–':(+x).toFixed(d==null?2:d)}
+var tb=document.querySelector('#bt tbody');
+BT.sort(function(a,b){return (b.n>=100)-(a.n>=100)||b.edge-a.edge});
+BT.forEach(function(r,i){var tr=document.createElement('tr');
+ tr.innerHTML='<td>'+(r.n>=100?i+1:'–')+'</td><td><b>'+r.v+'</b></td><td>'+r.n+'</td><td>'+r.pd+'</td><td>'+r.win+'%</td><td class="'+cls(r.pf)+'">'+r.pf+'</td><td>'+r.R+'</td><td>'+r.dd+'R</td><td>'+r.h.join(' / ')+'</td><td>'+r.twWin+'% · '+r.twPF+'</td><td class="'+(r.edge>0.03?'good':r.edge>0?'meh':'bad')+'">'+(r.edge>0?'+':'')+r.edge+'</td><td>'+r.beat+'/5</td><td>'+(r.main?r.main[0]+' · '+r.main[1]+'% · '+r.main[2]:'no trades')+'</td>';
+ tb.appendChild(tr);});
+function stat(T){if(!T.length)return null;var g=0,l=0,w=0,eq=0,pk=0,dd=0;T.sort(function(a,b){return a.ct-b.ct}).forEach(function(s){if(s.R>0)g+=s.R;else l-=s.R;if(s.tp1)w++;eq+=s.R;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)});
+ return {n:T.length,win:Math.round(100*w/T.length),pf:l?g/l:null,net:g-l,dd:dd}}
+var now=Date.now()/1000, lt=document.querySelector('#live tbody'), rows=[];
+Promise.all(LABELS.map(function(L){return fetch(BASE+L+'.json?'+Math.floor(now/300)).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(all){
+ all.forEach(function(d,i){var L=LABELS[i];if(!d){rows.push({L:L,none:1});return}
+  var S=d.signals||[],T=[];
+  S.forEach(function(s){
+   if(L==='IRL'||L==='ZONE'){if(s.status==='CLOSED')T.push({sym:s.symbol,R:+s.Rnet||0,tp1:L==='IRL'?!!s.tp1Hit:!!s.win,ct:s.closedAt||s.filledAt})}
+   else if(s.closedAt&&s.filledAt&&s.status!=='CANCELLED'&&s.status!=='EXPIRED')T.push({sym:s.symbol,R:+s.result||0,tp1:!!s.tp1At,ct:s.closedAt});});
+  var t0=Math.min.apply(null,S.map(function(s){return s.createdAt||s.t||s.filledAt}).filter(Boolean)),days=Math.max(0.5,(now-t0)/86400);
+  var bc=function(s){return /BOOM|CRASH/.test(s.sym)};
+  rows.push({L:L,t0:t0,days:days,a:stat(T),vs:stat(T.filter(function(s){return!bc(s)})),bc:stat(T.filter(bc))});});
+ rows.sort(function(a,b){return ((b.vs&&b.vs.net)||-99)-((a.vs&&a.vs.net)||-99)});
+ rows.forEach(function(r){var tr=document.createElement('tr');
+  if(r.none||!r.a){tr.innerHTML='<td><b>'+r.L+'</b></td><td colspan="9">'+(r.none?'starting with the next runner restart':'no closed trades yet')+'</td>';lt.appendChild(tr);return}
+  var a=r.a,v=r.vs;
+  tr.innerHTML='<td><b>'+r.L+'</b></td><td>'+new Date(r.t0*1000).toLocaleDateString()+'</td><td>'+a.n+'</td><td>'+(a.n/r.days).toFixed(1)+'</td><td>'+a.win+'%</td><td class="'+cls(a.pf)+'">'+f(a.pf)+'</td><td>'+f(a.net,1)+'</td><td>'+f(a.dd,1)+'R</td><td>'+(v?v.n+' · '+v.win+'% · <span class="'+cls(v.pf)+'">'+f(v.pf)+'</span> · '+f(v.net,1):'–')+'</td><td>'+(r.bc?f(r.bc.net,1):'–')+'</td>';
+  lt.appendChild(tr);});
+ document.getElementById('liveNote').textContent='Paper results from the always-on runner (synthetics, no spread taken off). Sorted by Vol/Step net R. Loaded '+new Date().toLocaleString()+'.';
+});
+</script>
+</body>
+</html>
