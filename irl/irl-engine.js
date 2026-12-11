@@ -66,7 +66,7 @@ function stepTrade(x, b) {
 }
 
 class Market {
-  constructor(meta) { this.meta = meta; this.m15 = []; this.h4 = []; this.dec = 2; }
+  constructor(meta) { this.meta = meta; this.m5 = []; this.m15 = []; this.h4 = []; this.dec = 2; }
   // native 15m and 4H history (closed bars only)
   seedHTF(m15, h4) { this.m15 = m15.slice(); this.h4 = h4.slice(); }
   // merge a closed 1m bar into the 15m / 4H series. Returns the closed 15m bar index when bar b completes one.
@@ -77,7 +77,7 @@ class Market {
       else if (!L || L[0] < k) S.push([k, b[1], b[2], b[3], b[4]]);
       if (S.length > 4000) S.splice(0, S.length - 4000);
     };
-    upd(this.m15, G15); upd(this.h4, G4H);
+    upd(this.m5, 300); upd(this.m15, G15); upd(this.h4, G4H);
     return (b[0] + 60) % G15 === 0 ? this.m15.length - 1 : -1;
   }
   // 4H bars closed by time t
@@ -127,7 +127,14 @@ class Market {
     const sl = d > 0 ? (sideTaken ? sweep : SL) - buf : (sideTaken ? sweep : SH) + buf;
     const risk = Math.abs(e - sl); if (!(risk > 0) || (d > 0 ? sl >= e : sl <= e)) return null;
     const tgtR = Math.abs(tgt - e) / risk; if (!(tgtR > 0.3)) return null;
+    // 5m black line (EMA 21 on closed 5m bars), 11 Dec 2026: tagged on every setup, never used to drop one, so the
+    // forward test logs plain IRL and the filtered version (bl5 === true) side by side. Lab: Step 100 + V25 (1s),
+    // 137 trades / 100 days, PF 1.96 vs coin-flip twin median 0.98 (beat 20 of 20).
+    const M5 = this.m5.filter((x) => x[0] + 300 <= t);
+    let bl5 = null;
+    if (M5.length >= 60) { const E5 = emaArr(M5, 21), k = M5.length - 1; bl5 = d > 0 ? M5[k][4] > E5[k] : M5[k][4] < E5[k]; }
     return {
+      bl5,
       id: `${this.meta.symbol}-${t}`, symbol: this.meta.symbol, name: this.meta.name, dec: this.dec,
       dir: d > 0 ? 'BUY' : 'SELL', d, t, entryType: 'LIMIT', entry: e, sl, tp1: e + d * TP1 * risk, tgt, risk, tgtR,
       range: { hi: SH, lo: SL }, fvg: { top: zTop, bot: zBot }, sweptFirst: sideTaken,
