@@ -150,10 +150,11 @@ async function startIrl() {
   const alertSetup = (s) => {
     s.alerted = true;
     const f = (x) => M.fmt(x, s.dec);
-    const title = `[IRL] LIMIT ${s.dir} ${s.name}` + (s.late ? ' (found late)' : '');
+    const title = `[IRL] LIMIT ${s.dir} ${s.name}` + (s.bl5 ? ' [5m line A+]' : '') + (s.late ? ' (found late)' : '');
     const body = `Version: ${v.name}\nLIMIT ${s.dir} at ${f(s.entry)}  SL ${f(s.sl)}  TP1 ${f(s.tp1)} (0.4R)  Target ${f(s.tgt)}` +
       `\nPlace the limit now; it is cancelled at ${sast(s.expiresAt)} or if price reaches ${f(s.tgt)} first.` +
       (s.late ? '\nFound after a runner restart: check price is still on the right side of the entry before placing it.' : '') +
+      (s.bl5 == null ? '' : `\n5m black line (EMA 21): ${s.bl5 ? 'AGREES, A+ setup (the filtered version under test)' : 'against, plain IRL only'}`) +
       `\nPlan: 3 equal positions. At TP1: stops 1-2 to TP1, stop 3 halfway. From +0.6R trail all 0.3R behind.\nForward test, educational, not financial advice.` +
       '\n' + robotLine(v, Object.assign({}, s, { grade: 'IRL', createdAt: s.t, tp2: null }));
     console.log(new Date().toISOString(), title, '|', body.split('\n')[1]);
